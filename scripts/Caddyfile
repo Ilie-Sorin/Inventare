@@ -6,7 +6,7 @@
 	skip_install_trust
 }
 
-srv-inventar, srv-inventar.intern.local {
+bt5011, bt5011.ad.fisc {
 	tls internal
 	reverse_proxy 127.0.0.1:8080
 	# Exporturile încărcate au câțiva MB; aplicația acceptă până la 50 MB.

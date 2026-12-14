@@ -40,6 +40,8 @@ pip download -r requirements.txt -d wheels --only-binary=:all: --python-version 
 
 Se copiază pe server directorul aplicației **și** directorul `wheels`.
 
+> Serverul instituției are **Python 3.14**. Pachetele pentru el sunt în `wheels-py314\` (descărcate cu `--python-version 3.14 --implementation cp --abi cp314`, verificate cu toate testele pe 3.14). Pe server, directorul se copiază sub numele `wheels`; `wheels\` din directorul de dezvoltare rămâne pentru 3.12.
+
 > **Nu se copiază `.venv\` pe server.** Mediul virtual conține căi absolute (utilizatorul și locul în care e instalat Python) și fișiere native compilate pentru o anumită versiune de Python; copiat pe altă mașină dă erori de tipul `ImportError: cannot import name 'imaging' from 'PIL'`. Se creează pe server, cu Python-ul de acolo (pasul 2.2). Versiunea Python din `wheels\` trebuie să fie aceeași cu cea de pe server (`python --version`).
 
 ### 2.2. Pe server
