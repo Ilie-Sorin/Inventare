@@ -17,7 +17,7 @@ from inventar.domain import consultare_jurnal
 from inventar.domain.comun import EroareValidare
 from inventar.domain.consultare_jurnal import FiltruJurnal
 from inventar.domain.sabloane import SABLOANE, citeste_sablon, reseteaza_sablon, salveaza_sablon
-from inventar.domain.setari import FISIER_SIGLA, SETARI, citeste_setari, salveaza_setari, salveaza_sigla
+from inventar.domain.setari import SETARI, SIGLE, citeste_setari, salveaza_setari, salveaza_sigla
 from inventar.extensions import db
 from inventar.models import ROLURI, Persoana, Utilizator
 from inventar.web import actor_curent, arata_eroare, rol_necesar
@@ -43,7 +43,8 @@ def setari():
     if request.method == "POST" and "incarca" in request.form:
         if form_sigla.validate_on_submit() and form_sigla.sigla.data:
             try:
-                salveaza_sigla(db.session, actor_curent(), form_sigla.sigla.data.read(), director_sigla())
+                salveaza_sigla(db.session, actor_curent(), form_sigla.sigla.data.read(), director_sigla(),
+                               request.form.get("cheie", "sigla"))
             except EroareValidare as e:
                 arata_eroare(e)
             else:
@@ -62,13 +63,16 @@ def setari():
         else:
             flash("Setările au fost salvate.", "success")
             return redirect(url_for(".setari"))
-    return render_template("admin/setari.html", setari=SETARI, valori=valori, form_sigla=form_sigla)
+    return render_template("admin/setari.html", setari=SETARI, valori=valori, form_sigla=form_sigla, sigle=SIGLE)
 
 
 @bp.route("/admin/sigla")
+@bp.route("/admin/sigla/<cheie>")
 @login_required
-def sigla():
-    return send_from_directory(director_sigla(), FISIER_SIGLA, max_age=0)
+def sigla(cheie: str = "sigla"):
+    if cheie not in SIGLE:
+        return "", 404
+    return send_from_directory(director_sigla(), SIGLE[cheie][1], max_age=0)
 
 
 class FormularUtilizatorNou(FlaskForm):

@@ -29,10 +29,10 @@ def create_app(test_config: dict | None = None) -> Flask:
         return db.session.get(models.Utilizator, int(user_id))
 
     from inventar.web import (admin, ajutor, auth, bunuri, comisii, documente, email, importuri, inventare,
-                              nomenclatoare, persoane, principal, sincronizari)
+                              nomenclatoare, persoane, principal, propuneri, sincronizari)
 
     for modul in (admin, ajutor, auth, bunuri, comisii, documente, email, importuri, inventare, nomenclatoare, persoane,
-                  principal, sincronizari):
+                  principal, propuneri, sincronizari):
         app.register_blueprint(modul.bp)
 
     from inventar.drepturi import AccesInterzis, are_rol

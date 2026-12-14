@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import camp %}
+{% block titlu %}Propunere de casare nouă{% endblock %}
+{% block continut %}
+<h1 class="h4">Propunere de casare nouă</h1>
+<form method="post" class="col-md-8 col-lg-5" novalidate>
+  {{ form.hidden_tag() }}
+  {{ camp(form.data, ajutor="Amortizarea mijloacelor fixe se calculează până la această dată.") }}
+  {{ camp(form.categorie) }}
+  {{ camp(form.explicatie) }}
+  {{ form.trimite(class="btn btn-primary") }}
+  <a class="btn btn-link" href="{{ url_for('propuneri.lista') }}">Renunță</a>
+</form>
+{% endblock %}

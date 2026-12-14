@@ -10,6 +10,7 @@
       <a class="list-group-item list-group-item-action" href="#bon">Bonul de mișcare (PDF)</a>
       <a class="list-group-item list-group-item-action" href="#inventare">Inventare și tipărire</a>
       <a class="list-group-item list-group-item-action" href="#email">Trimiterea prin e-mail</a>
+      <a class="list-group-item list-group-item-action" href="#casare">Propuneri de casare</a>
       <a class="list-group-item list-group-item-action" href="#contabilitate">Sincronizarea cu contabilitatea</a>
       <a class="list-group-item list-group-item-action" href="#roluri">Roluri și drepturi</a>
       <a class="list-group-item list-group-item-action" href="#intrebari">Întrebări frecvente</a>
@@ -93,6 +94,26 @@
       Listele se trimit mereu; declarațiile de început și cele de sfârșit se bifează sau se debifează în previzualizare (implicit amândouă).
       Verificați destinatarii în previzualizare și confirmați. Titularii fără adresă apar separat. Cei cu eroare se pot retrimite.
       Adresele se pot completa din <em>Persoane → E-mailuri (Excel)</em>. „Trimis” înseamnă că serverul de e-mail a acceptat mesajul.</p>
+
+    <h2 class="h5 mt-4" id="casare">Propuneri de casare</h2>
+    <p>Din <em>Documente → Propuneri de casare</em> se întocmesc listele de propuneri de scoatere din funcțiune (mijloace fixe)
+      și de declasare (obiecte de inventar). O propunere este pentru toată unitatea și pentru o singură categorie.</p>
+    <ol>
+      <li>Înainte de prima propunere: în <em>Nomenclatoare → Comisii</em> definiți <strong>comisia de casare</strong>
+        (președinte, secretar, membri), iar administratorul completează în <em>Administrare → Setări</em> șeful administrației,
+        antetul, subsolul și cele două sigle ale propunerilor.</li>
+      <li><em>Propunere nouă</em>: alegeți data și categoria. Se creează o ciornă.</li>
+      <li>Adăugați bunurile după numărul de inventar sau alegând o gestiune și bifând bunurile ei.
+        Un bun nu poate fi în două propuneri deschise; bunurile ieșite din evidență nu se pot adăuga.</li>
+      <li>La mijloacele fixe, <strong>amortizarea</strong> se calculează liniar, din luna următoare punerii în funcțiune până la
+        data propunerii (toată valoarea, dacă data amortizării integrale a trecut).</li>
+      <li><em>Finalizează</em> fixează valorile, amortizarea, comisia și șeful administrației; propunerea nu se mai modifică.
+        O propunere se poate <em>anula</em>, cu motiv; bunurile ei pot intra apoi într-o propunere nouă.</li>
+      <li><em>PDF</em> tipărește lista după model (ciorna apare marcată „CIORNĂ”); <em>Excel</em> o exportă, cu gestiunea și
+        locația fiecărui bun.</li>
+    </ol>
+    <p>Propunerea <strong>nu scoate bunurile din gestiune</strong>: ele rămân pe liste până la sincronizarea cu casarea din
+      contabilitate. După sincronizare, coloana „Casare” din propunere arată numărul și data casării.</p>
 
     <h2 class="h5 mt-4" id="contabilitate">Sincronizarea cu contabilitatea</h2>
     <p>Din <em>Contabilitate → Sincronizare anuală</em> încărcați noul export MF_BAZA. Aplicația arată diferențele

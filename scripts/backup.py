@@ -19,7 +19,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 RADACINA = Path(__file__).resolve().parent.parent
-FISIERE_INSTANTA = ("secret.key", "flask_secret.key", "sigla.png", "config.py")
+FISIERE_INSTANTA = ("secret.key", "flask_secret.key", "sigla.png", "sigla_propuneri_stanga.png",
+                    "sigla_propuneri_dreapta.png", "config.py")
 PREFIX = "inventar_"
 
 log = logging.getLogger("backup")

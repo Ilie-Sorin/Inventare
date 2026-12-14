@@ -22,7 +22,8 @@ La fiecare rulare, scriptul:
        - secret.key        cheia cu care este criptată parola SMTP
                            (fără ea, parola trebuie reintrodusă);
        - flask_secret.key  cheia sesiunilor;
-       - sigla.png, config.py.
+       - sigla.png, sigla_propuneri_stanga.png, sigla_propuneri_dreapta.png,
+         config.py.
 
   d) Pune totul într-un director cu data și ora, de exemplu:
        E:\Backup\Inventare\inventar_2026-11-20_020000\

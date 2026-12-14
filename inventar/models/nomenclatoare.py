@@ -40,11 +40,12 @@ class Comisie(db.Model):
     __table_args__ = (Index("ix_comisie_locatie", "locatie_id", "valabil_de_la"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    locatie_id: Mapped[int] = mapped_column(ForeignKey("locatie.id"))
+    # Null = comisia de casare, una pentru toată unitatea (semnează propunerile de casare).
+    locatie_id: Mapped[int | None] = mapped_column(ForeignKey("locatie.id"))
     valabil_de_la: Mapped[date]
     valabil_pana_la: Mapped[date | None]
 
-    locatie: Mapped[Locatie] = relationship()
+    locatie: Mapped[Locatie | None] = relationship()
     membri: Mapped[list["MembruComisie"]] = relationship(
         back_populates="comisie", order_by="MembruComisie.ordine", cascade="all, delete-orphan"
     )
@@ -52,7 +53,7 @@ class Comisie(db.Model):
 
 class MembruComisie(db.Model):
     __tablename__ = "membru_comisie"
-    __table_args__ = (CheckConstraint("calitate IN ('PRESEDINTE', 'MEMBRU')", name="calitate"),)
+    __table_args__ = (CheckConstraint("calitate IN ('PRESEDINTE', 'SECRETAR', 'MEMBRU')", name="calitate"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     comisie_id: Mapped[int] = mapped_column(ForeignKey("comisie.id"))

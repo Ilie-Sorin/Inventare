@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titlu %}Propuneri de casare{% endblock %}
+{% block continut %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Propuneri de casare</h1>
+  {% if poate('OPERATOR') %}<a class="btn btn-primary btn-sm" href="{{ url_for('propuneri.nou') }}">Propunere nouă</a>{% endif %}
+</div>
+<p class="small text-muted">Propunerile sunt pentru toată unitatea, separat pentru mijloace fixe și obiecte de inventar.
+  Bunurile rămân la gestiuni și pe liste până la sincronizarea cu casarea din contabilitate.</p>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <select class="form-select form-select-sm" name="categorie" onchange="this.form.submit()" aria-label="Categoria">
+      <option value="">Toate categoriile</option>
+      {% for cod, den in categorii.items() %}<option value="{{ cod }}"{% if cod == categorie %} selected{% endif %}>{{ den }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <select class="form-select form-select-sm" name="stare" onchange="this.form.submit()" aria-label="Starea">
+      <option value="">Toate stările</option>
+      {% for cod, den in DENUMIRI_STARE_PROPUNERE.items() %}<option value="{{ cod }}"{% if cod == stare %} selected{% endif %}>{{ den }}</option>{% endfor %}
+    </select>
+  </div>
+</form>
+<table class="table table-sm align-middle">
+  <thead><tr><th>Nr.</th><th>Data</th><th>Categoria</th><th>Stare</th><th class="text-end">Bunuri</th><th>Explicație</th></tr></thead>
+  <tbody>
+  {% for p, numar in propuneri %}
+    <tr class="{{ 'text-muted' if p.stare == 'ANULATA' else '' }}">
+      <td><a href="{{ url_for('propuneri.detalii', propunere_id=p.id) }}">{{ p.id }}</a></td>
+      <td>{{ p.data | data_ro }}</td>
+      <td>{{ categorii[p.categorie] }}</td>
+      <td>{{ DENUMIRI_STARE_PROPUNERE[p.stare] }}</td>
+      <td class="text-end">{{ numar }}</td>
+      <td class="small">{{ p.explicatie or "" }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">Nicio propunere.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

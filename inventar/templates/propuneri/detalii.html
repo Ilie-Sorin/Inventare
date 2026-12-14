@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_macros.html" import buton_post %}
+{% block titlu %}Propunere de casare {{ propunere.id }}{% endblock %}
+{% block continut %}
+{% set mf = propunere.categorie == "MF" %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h4 mb-1">Propunere de casare nr. {{ propunere.id }} din {{ propunere.data | data_ro }} —
+      {{ categorii[propunere.categorie] | lower }}
+      <span class="badge {{ {'CIORNA': 'text-bg-warning', 'FINALIZATA': 'text-bg-success', 'ANULATA': 'text-bg-secondary'}[propunere.stare] }}">{{ DENUMIRI_STARE_PROPUNERE[propunere.stare] }}</span></h1>
+    <div class="small text-muted">{{ propunere.explicatie or "" }}</div>
+    {% if propunere.stare == "ANULATA" %}
+    <div class="small text-danger">Anulată la {{ propunere.anulat_la.strftime("%d.%m.%Y %H:%M") }}: {{ propunere.motiv_anulare }}</div>
+    {% endif %}
+    <div class="small"><a href="{{ url_for('propuneri.lista') }}">toate propunerile</a></div>
+  </div>
+  <div class="text-nowrap">
+    {% if propunere.stare != "ANULATA" %}
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('propuneri.pdf', propunere_id=propunere.id) }}" target="_blank">PDF</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('propuneri.excel', propunere_id=propunere.id) }}">Excel</a>
+    {% endif %}
+    {% if poate('OPERATOR') %}
+    {% if propunere.stare == "CIORNA" and randuri %}
+    {{ buton_post(url_for('propuneri.finalizeaza', propunere_id=propunere.id), 'Finalizează', 'btn-primary',
+                  'După finalizare propunerea nu se mai modifică. Continuați?') }}
+    {% endif %}
+    {% if propunere.stare != "ANULATA" %}
+    <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#anulare">Anulează</button>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('propuneri.anuleaza', propunere_id=propunere.id) }}" id="anulare"
+      class="collapse card card-body mb-3 col-lg-6">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label" for="motiv">Motivul anulării (obligatoriu)</label>
+  <textarea class="form-control mb-2" id="motiv" name="motiv" rows="2" required></textarea>
+  <p class="small text-muted">Bunurile se eliberează și pot intra într-o propunere nouă.</p>
+  <div><button class="btn btn-danger btn-sm">Confirmă anularea</button></div>
+</form>
+
+{% if propunere.stare == "CIORNA" and poate('OPERATOR') %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="card card-body h-100">
+      <h2 class="h6">Adaugă după numărul de inventar</h2>
+      <form method="post" action="{{ url_for('propuneri.adauga', propunere_id=propunere.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <textarea class="form-control form-control-sm mb-2" name="numere" rows="3" aria-label="Numere de inventar"
+                  placeholder="unul sau mai multe, separate prin spațiu, virgulă sau rând nou"></textarea>
+        <button class="btn btn-sm btn-primary">Adaugă</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card card-body h-100">
+      <h2 class="h6">Adaugă din gestiune</h2>
+      <select class="form-select form-select-sm mb-2" name="persoana_id" aria-label="Gestiunea"
+              hx-get="{{ url_for('propuneri.bunuri_gestiune', propunere_id=propunere.id) }}"
+              hx-target="#bunuri-gestiune" hx-trigger="change">
+        <option value="">— alegeți gestiunea —</option>
+        {% for g in gestiuni %}<option value="{{ g.id }}">{{ g.nume }}</option>{% endfor %}
+      </select>
+      <div id="bunuri-gestiune"></div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if randuri %}
+<table class="table table-sm align-middle">
+  <thead><tr><th>Nr.</th><th>Nr. inventar</th><th>Denumire</th><th>U.M.</th><th>Cont</th><th class="text-end">Valoare</th>
+    {% if mf %}<th class="text-end">Amortizare</th>{% endif %}<th>An PIF</th><th>Gestiune / locație</th><th>Casare</th><th></th></tr></thead>
+  <tbody>
+  {% for r in randuri %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><a href="{{ url_for('bunuri.fisa', bun_id=r.bun_id) }}">{{ r.nr_inventar }}</a></td>
+      <td>{{ r.denumire }}</td><td>{{ r.um }}</td><td>{{ r.cont }}</td>
+      <td class="text-end">{{ r.pret | suma }}</td>
+      {% if mf %}<td class="text-end">{{ r.amortizare | suma }}</td>{% endif %}
+      <td>{{ r.an_pif or "" }}</td>
+      <td class="small">{{ r.gestiune or "nerepartizat" }}{% if r.locatie %} / {{ r.locatie }}{% endif %}</td>
+      <td class="small">{% if r.casare %}<span class="badge text-bg-dark">{{ r.casare }}</span>{% endif %}</td>
+      <td>{% if propunere.stare == "CIORNA" and poate('OPERATOR') %}
+        {{ buton_post(url_for('propuneri.elimina', propunere_id=propunere.id, bun_id=r.bun_id), 'Scoate', 'btn-outline-danger') }}
+      {% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th colspan="5">Total ({{ randuri | length }} bunuri)</th><th class="text-end">{{ total | suma }}</th>
+    {% if mf %}<th class="text-end">{{ total_amortizare | suma }}</th>{% endif %}<th colspan="4"></th></tr></tfoot>
+</table>
+{% else %}
+<p class="text-muted">Propunerea nu conține încă bunuri.</p>
+{% endif %}
+
+<div class="card card-body small col-lg-6">
+  <div><strong>Șef administrație:</strong> {{ sef or "— (necompletat în Administrare → Setări)" }}</div>
+  <div><strong>Comisia de casare{% if propunere.stare == "CIORNA" %} (valabilă la data propunerii){% endif %}:</strong>
+    {% for m in membri %}{{ m.nume }} ({{ {'PRESEDINTE': 'președinte', 'SECRETAR': 'secretar', 'MEMBRU': 'membru'}[m.calitate] }}){% if not loop.last %}, {% endif %}
+    {% else %}<span class="text-danger">nu există; se definește în Nomenclatoare → Comisii</span>{% endfor %}
+  </div>
+  {% if propunere.stare == "CIORNA" %}<div class="text-muted mt-1">La finalizare se fixează valorile, amortizarea, comisia și șeful administrației.</div>{% endif %}
+</div>
+{% endblock %}

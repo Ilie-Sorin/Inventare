@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% from "_macros.html" import camp %}
 {% block titlu %}Setări{% endblock %}
 {% block continut %}
 <h1 class="h4 mb-3">Setări</h1>
@@ -10,7 +9,11 @@
       {% for s in setari %}
       <div class="mb-3">
         <label class="form-label" for="{{ s.cheie }}">{{ s.eticheta }}</label>
+        {% if s.multilinie %}
+        <textarea class="form-control" id="{{ s.cheie }}" name="{{ s.cheie }}" rows="5">{{ valori[s.cheie] }}</textarea>
+        {% else %}
         <input class="form-control" id="{{ s.cheie }}" name="{{ s.cheie }}" value="{{ valori[s.cheie] }}">
+        {% endif %}
         {% if s.ajutor %}<div class="form-text">{{ s.ajutor }}</div>{% endif %}
       </div>
       {% endfor %}
@@ -18,17 +21,22 @@
     </form>
   </div>
   <div class="col-lg-6">
-    <h2 class="h6">Sigla</h2>
-    {% if valori.sigla %}
-    <img src="{{ url_for('admin.sigla') }}" alt="Sigla curentă" class="border p-2 mb-3" style="max-height: 120px">
+    {% for cheie, (eticheta, _) in sigle.items() %}
+    <h2 class="h6">{{ eticheta }}</h2>
+    {% if valori[cheie] %}
+    <img src="{{ url_for('admin.sigla', cheie=cheie) }}" alt="{{ eticheta }}" class="border p-2 mb-2" style="max-height: 100px">
     {% else %}
-    <p class="text-muted">Nu este încărcată nicio siglă.</p>
+    <p class="text-muted small">Nu este încărcată.</p>
     {% endif %}
-    <form method="post" enctype="multipart/form-data" novalidate>
+    <form method="post" enctype="multipart/form-data" class="mb-4" novalidate>
       {{ form_sigla.hidden_tag() }}
-      {{ camp(form_sigla.sigla, accept=".png,.jpg,.jpeg") }}
-      {{ form_sigla.incarca(class="btn btn-outline-primary") }}
+      <input type="hidden" name="cheie" value="{{ cheie }}">
+      <div class="input-group input-group-sm">
+        <input class="form-control" type="file" name="sigla" accept=".png,.jpg,.jpeg" aria-label="{{ eticheta }}">
+        <button class="btn btn-outline-primary" type="submit" name="incarca" value="1">Încarcă</button>
+      </div>
     </form>
+    {% endfor %}
   </div>
 </div>
 {% endblock %}

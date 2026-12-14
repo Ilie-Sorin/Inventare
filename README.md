@@ -90,7 +90,7 @@ Parametri utili:
 
 ## 3. Prima configurare (în aplicație, ca administrator)
 
-1. **Administrare → Setări:** unitatea, unitatea superioară, antetele declarațiilor, nivelul contului în marginea listei și sigla.
+1. **Administrare → Setări:** unitatea, unitatea superioară, antetele declarațiilor, nivelul contului în marginea listei, sigla; pentru propunerile de casare: șeful administrației, antetul, subsolul și cele două sigle.
 2. **Administrare → E-mail (SMTP):** serverul instituției, apoi „Mesaj de probă”.
 3. **Administrare → Utilizatori:** operatorii (OPERATOR) și cei care doar consultă (CONSULTARE).
 4. **Nomenclatoare:** locații, activități și comisiile de inventariere pe locație.
@@ -114,7 +114,7 @@ Se poate suprascrie prin `instance\config.py` sau prin variabile de mediu (setat
 | `INVENTAR_COOKIE_SECURE` | `1` = cookie-uri doar pe HTTPS (scriptul o setează automat) |
 
 Fișiere din `instance\` care **nu se pierd**: `inventar.db`, `secret.key` (cheia cu care e criptată parola SMTP),
-`flask_secret.key`, `sigla.png`. Backup-ul le copiază pe toate.
+`flask_secret.key`, `sigla*.png`. Backup-ul le copiază pe toate.
 
 ## 5. HTTPS: IIS sau Caddy
 

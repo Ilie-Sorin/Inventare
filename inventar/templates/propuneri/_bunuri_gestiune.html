@@ -1,0 +1,26 @@
+{% if persoana_id %}
+{% if bunuri %}
+<form method="post" action="{{ url_for('propuneri.adauga', propunere_id=propunere.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <table class="table table-sm align-middle mb-2">
+    <thead><tr>
+      <th><input class="form-check-input" type="checkbox" aria-label="Toate"
+                 onchange="this.closest('form').querySelectorAll('input[name=bun_id]').forEach(c => c.checked = this.checked)"></th>
+      <th>Nr. inventar</th><th>Denumire</th><th>Cont</th><th class="text-end">Valoare</th><th></th></tr></thead>
+    <tbody>
+    {% for b, ocupat in bunuri %}
+      <tr>
+        <td>{% if not ocupat %}<input class="form-check-input" type="checkbox" name="bun_id" value="{{ b.id }}" aria-label="{{ b.nr_inventar }}">{% endif %}</td>
+        <td>{{ b.nr_inventar }}</td><td>{{ b.denumire }}</td><td>{{ b.cont.simbol }}</td>
+        <td class="text-end">{{ b.pret | suma }}</td>
+        <td class="small text-muted">{% if ocupat == propunere.id %}deja în propunere{% elif ocupat %}în propunerea nr. {{ ocupat }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <button class="btn btn-sm btn-primary">Adaugă bunurile bifate</button>
+</form>
+{% else %}
+<p class="text-muted small mb-0">Gestiunea nu are bunuri din această categorie la data propunerii.</p>
+{% endif %}
+{% endif %}

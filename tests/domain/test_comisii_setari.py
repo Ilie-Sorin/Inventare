@@ -72,3 +72,32 @@ def test_sigla(session, tmp_path):
     salveaza_sigla(session, ADMIN_CLI, fisier.read_bytes(), tmp_path / "out")
     assert Image.open(tmp_path / "out" / "sigla.png").size == (20, 10)
     assert citeste_setari(session)["sigla"] == "sigla.png"
+
+
+def test_comisia_de_casare(session, nom):
+    casare = [MembruNou("PREȘEDINTE", "PRESEDINTE"), MembruNou("SECRETAR", "SECRETAR"), MembruNou("MEMBRU", "MEMBRU")]
+    veche = creeaza_comisie(session, OPERATOR, None, date(2024, 1, 1), None, casare)
+    # Comisiile pe locații nu o închid pe cea de casare și invers.
+    pe_locatie = creeaza_comisie(session, OPERATOR, nom["botosani"].id, date(2025, 1, 1), None, MEMBRI)
+    noua = creeaza_comisie(session, OPERATOR, None, date(2025, 6, 1), None, casare[:1])
+    assert veche.valabil_pana_la == date(2025, 5, 31) and pe_locatie.valabil_pana_la is None
+    assert comisie_la(session, None, date(2025, 5, 31)).id == veche.id
+    assert comisie_la(session, None, date(2025, 6, 1)).id == noua.id
+    assert comisie_la(session, nom["botosani"].id, date(2025, 6, 1)).id == pe_locatie.id
+    with pytest.raises(EroareValidare, match="secretar"):  # doar comisia de casare are secretar
+        creeaza_comisie(session, OPERATOR, nom["dorohoi"].id, date(2025, 1, 1), None, casare)
+    with pytest.raises(EroareValidare, match="un singur secretar"):
+        modifica_comisie(session, OPERATOR, noua.id, date(2025, 6, 1), None, casare + [MembruNou("S2", "SECRETAR")])
+
+
+def test_setari_propuneri_si_sigle(session, tmp_path):
+    salveaza_setari(session, ADMIN_CLI, {"sef_administratie": " ȘEF ", "propuneri_antet": "\n Rând 1 \r\n\nRând 3\n\n"})
+    valori = citeste_setari(session)
+    assert valori["sef_administratie"] == "ȘEF" and valori["propuneri_antet"] == "Rând 1\n\nRând 3"
+    fisier = tmp_path / "s.png"
+    Image.new("RGB", (8, 8), "blue").save(fisier)
+    salveaza_sigla(session, ADMIN_CLI, fisier.read_bytes(), tmp_path, "sigla_propuneri_dreapta")
+    assert (tmp_path / "sigla_propuneri_dreapta.png").exists()
+    assert citeste_setari(session)["sigla_propuneri_dreapta"] == "sigla_propuneri_dreapta.png"
+    with pytest.raises(EroareValidare):
+        salveaza_sigla(session, ADMIN_CLI, fisier.read_bytes(), tmp_path, "../alta")
