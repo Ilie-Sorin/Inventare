@@ -45,8 +45,8 @@ def tipareste_document(session: Session, actor: Actor, document_id: int) -> tupl
         if document.tip == "IESIRE" and (b.nr_doc_casare or b.data_casare):
             casare = " / ".join(x for x in (f"nr. {b.nr_doc_casare}" if b.nr_doc_casare else "",
                                             data_ro(b.data_casare) if b.data_casare else "") if x)
-        randuri.append(RandDocument(b.nr_inventar, b.nr_inventar_vechi, b.denumire, b.serie, b.um, b.categorie,
-                                    b.cont.simbol, b.pret, casare))
+        randuri.append(RandDocument(b.nr_inventar, b.nr_inventar_vechi, b.denumire, b.serie_efectiva, b.um,
+                                    b.categorie, b.cont.simbol, b.pret, casare, b.echipament))
     creator = session.get(Utilizator, document.creat_de) if document.creat_de else None
     continut = deseneaza_document(DocumentMiscare(
         document.tip, document.serie, document.numar, document.data, setari["unitate"], setari["unitate_superioara"],

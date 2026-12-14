@@ -47,6 +47,41 @@
     </table>
   </div>
   <div class="col-lg-6">
+    <h2 class="h6">Date proprii <small class="text-muted fw-normal">(ținute în aplicație; sincronizarea nu le modifică)</small></h2>
+    {% if poate('OPERATOR') %}
+    <form method="post" action="{{ url_for('bunuri.salveaza_date_proprii', bun_id=bun.id) }}" class="card card-body mb-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-2">
+        <div class="col-md-5">
+          <label class="form-label small mb-0" for="tip_id">Tip</label>
+          <select class="form-select form-select-sm" id="tip_id" name="tip_id">
+            <option value="">— fără tip —</option>
+            {% for id, den in tipuri %}<option value="{{ id }}" {{ "selected" if bun.tip_id == id }}>{{ den }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-7">
+          <label class="form-label small mb-0" for="serie_proprie">Serie proprie</label>
+          <input class="form-control form-control-sm" id="serie_proprie" name="serie_proprie" maxlength="200"
+                 value="{{ bun.serie_proprie or '' }}" placeholder="{{ 'din contabilitate: ' ~ bun.serie if bun.serie else '' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label small mb-0" for="echipament">Echipament (marcă, model)</label>
+          <input class="form-control form-control-sm" id="echipament" name="echipament" maxlength="200"
+                 value="{{ bun.echipament or '' }}">
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        <span class="small text-muted">Pe documente se tipărește seria proprie; dacă lipsește, cea din contabilitate.</span>
+        <button class="btn btn-sm btn-primary">Salvează</button>
+      </div>
+    </form>
+    {% else %}
+    <table class="table table-sm mb-4">
+      <tr><th class="w-50">Tip</th><td>{{ bun.tip.denumire if bun.tip else "" }}</td></tr>
+      <tr><th>Echipament</th><td>{{ bun.echipament or "" }}</td></tr>
+      <tr><th>Serie proprie</th><td>{{ bun.serie_proprie or "" }}</td></tr>
+    </table>
+    {% endif %}
     <h2 class="h6">Istoric</h2>
     <table class="table table-sm align-middle">
       <thead><tr><th>Data</th><th>Document</th><th>Predă</th><th>Primește</th><th></th></tr></thead>

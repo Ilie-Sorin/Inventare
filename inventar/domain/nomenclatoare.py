@@ -1,4 +1,4 @@
-"""Locații, activități și grupuri de persoane."""
+"""Locații, activități, tipuri de bunuri și grupuri de persoane."""
 from datetime import date
 
 from sqlalchemy import func, select
@@ -9,12 +9,20 @@ from inventar.domain.comun import EroareValidare, aplica_modificari, curata_text
 from inventar.domain.incadrare import incadrari_la
 from inventar.domain.neactualizare import marcheaza_cu_linii
 from inventar.drepturi import Actor, cere_rol
-from inventar.models import Activitate, Grup, InventarLinie, Locatie, Persoana
+from inventar.models import Activitate, Grup, InventarLinie, Locatie, Persoana, TipBun
 
 # Locațiile și activitățile au aceeași formă, dar rămân nomenclatoare
 # independente (§7.2): aceeași denumire poate exista în ambele.
-Nomenclator = type[Locatie] | type[Activitate]
-_NUME = {Locatie: "locatie", Activitate: "activitate"}
+Nomenclator = type[Locatie] | type[Activitate] | type[TipBun]
+_NUME = {Locatie: "locatie", Activitate: "activitate", TipBun: "tip_bun"}
+_GEN = {Locatie: "A", Activitate: "A", TipBun: ""}  # acord în numele acțiunilor din jurnal
+# Coloana din instantaneu care trimite la înregistrare: denumirea ei ajunge pe liste / centralizatoare.
+_IN_INSTANTANEU = {Locatie: InventarLinie.locatie_id, Activitate: InventarLinie.activitate_id,
+                   TipBun: InventarLinie.tip_id}
+
+
+def _actiune(model: Nomenclator, verb: str) -> str:
+    return f"{_NUME[model].upper()}_{verb}{_GEN[model]}"
 
 
 def _verifica_cod_unic(session: Session, model: Nomenclator, cod: str, exclude_id: int | None = None) -> None:
@@ -38,8 +46,8 @@ def creeaza_nomenclator(session: Session, actor: Actor, model: Nomenclator, cod:
     obiect = model(cod=cod, denumire=denumire, activ=True)
     session.add(obiect)
     session.flush()
-    nume = _NUME[model]
-    jurnal.scrie(session, actor, f"{nume.upper()}_CREATA", nume, obiect.id, {"cod": cod, "denumire": denumire})
+    jurnal.scrie(session, actor, _actiune(model, "CREAT"), _NUME[model], obiect.id,
+                 {"cod": cod, "denumire": denumire})
     session.commit()
     return obiect
 
@@ -54,12 +62,10 @@ def modifica_nomenclator(session: Session, actor: Actor, model: Nomenclator, obi
     _verifica_cod_unic(session, model, cod, exclude_id=obiect_id)
     schimbari = aplica_modificari(obiect, {"cod": cod, "denumire": denumire})
     if schimbari:
-        nume = _NUME[model]
-        jurnal.scrie(session, actor, f"{nume.upper()}_MODIFICATA", nume, obiect.id, schimbari)
+        jurnal.scrie(session, actor, _actiune(model, "MODIFICAT"), _NUME[model], obiect.id, schimbari)
     if "denumire" in schimbari:
-        # Denumirea e copiată în instantaneu („Loc de depozitare”, activitatea).
-        coloana = InventarLinie.locatie_id if model is Locatie else InventarLinie.activitate_id
-        marcheaza_cu_linii(session, actor, f"redenumirea „{denumire}”", coloana == obiect.id)
+        # Denumirea e copiată în instantaneu („Loc de depozitare”, activitatea, tipul).
+        marcheaza_cu_linii(session, actor, f"redenumirea „{denumire}”", _IN_INSTANTANEU[model] == obiect.id)
     session.commit()
     return obiect
 
@@ -72,7 +78,8 @@ def seteaza_activ_nomenclator(session: Session, actor: Actor, model: Nomenclator
         raise EroareValidare("Înregistrarea nu există.")
     if obiect.activ == activ:
         return obiect
-    if not activ:
+    if not activ and model is not TipBun:
+        # Un tip dezactivat rămâne la bunurile care îl au; doar nu se mai poate alege.
         # Nu se dezactivează ceva unde sunt încadrate acum persoane active:
         # altfel acestea ar rămâne într-o locație / activitate „inexistentă”.
         curente = incadrari_la(azi or date.today()).subquery()
@@ -86,8 +93,7 @@ def seteaza_activ_nomenclator(session: Session, actor: Actor, model: Nomenclator
         if numar:
             raise EroareValidare(f"Nu se poate dezactiva: {numar} persoane active sunt încadrate aici.")
     obiect.activ = activ
-    nume = _NUME[model]
-    jurnal.scrie(session, actor, f"{nume.upper()}_{'ACTIVATA' if activ else 'DEZACTIVATA'}", nume, obiect.id)
+    jurnal.scrie(session, actor, _actiune(model, "ACTIVAT" if activ else "DEZACTIVAT"), _NUME[model], obiect.id)
     session.commit()
     return obiect
 

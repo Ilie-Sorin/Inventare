@@ -13,8 +13,9 @@
   <h2 class="h6">Filtru <small class="text-muted fw-normal">— gol înseamnă „toate”; gestiunile alese și cele din grupuri se adună</small></h2>
   {% if tip %}<input type="hidden" name="centralizator" value="{{ tip }}">{% endif %}
   <div class="row g-2">
-    {% for cheie, eticheta, latime in [("locatii", "Locații", 2), ("activitati", "Activități", 2), ("persoane", "Gestiuni", 3),
-                                       ("grupuri", "Grupuri", 2), ("categorii", "Categorii", 1), ("conturi", "Conturi", 2)] %}
+    {% for cheie, eticheta, latime in [("locatii", "Locații", 2), ("activitati", "Activități", 2), ("persoane", "Gestiuni", 2),
+                                       ("grupuri", "Grupuri", 2), ("categorii", "Categorii", 1), ("conturi", "Conturi", 1),
+                                       ("tipuri", "Tipuri", 2)] %}
     <div class="col-md-{{ latime }}">
       <label class="form-label small mb-0" for="f-{{ cheie }}">{{ eticheta }}</label>
       <select multiple class="form-select form-select-sm" id="f-{{ cheie }}" name="{{ cheie }}" size="6">

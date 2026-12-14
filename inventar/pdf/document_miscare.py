@@ -17,7 +17,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from inventar.formatare import data as data_ro
-from inventar.formatare import suma
+from inventar.formatare import detalii_bun, suma
 from inventar.pdf.comun import FONT, FONT_BOLD, FONT_ITALIC, canvas_numerotat, inregistreaza_fonturi
 
 TITLURI = {
@@ -47,6 +47,7 @@ class RandDocument:
     cont: str
     pret: Decimal
     casare: str | None = None  # „nr. 12 / 05.03.2025”, doar la ieșiri
+    echipament: str | None = None
 
 
 @dataclass
@@ -136,8 +137,8 @@ def deseneaza_document(doc: DocumentMiscare) -> bytes:
     date_tabel: list = [antet_tabel]
     for i, r in enumerate(doc.randuri, start=1):
         denumire = escape(r.denumire)
-        if r.serie:
-            denumire += f"<br/><font size='7'>Serie: {escape(r.serie)}</font>"
+        if r.echipament or r.serie:
+            denumire += f"<br/><font size='7'>{escape(detalii_bun(r.echipament, r.serie))}</font>"
         if r.casare:
             denumire += f"<br/><font size='7'>Casare {escape(r.casare)}</font>"
         nr_inv = escape(r.nr_inventar)

@@ -10,6 +10,7 @@ from inventar.domain.setari import citeste_setari
 from inventar.drepturi import Actor, cere_rol
 from inventar.export.excel import propunere_casare_xlsx
 from inventar.formatare import data as data_ro
+from inventar.formatare import detalii_bun
 from inventar.models import PropunereCasare
 from inventar.pdf.comun import nume_fisier
 from inventar.pdf.propuneri_casare import TITLURI, DocumentPropunere, RandPdf, deseneaza_propunere
@@ -33,8 +34,13 @@ def _sigla(director: Path, setari: dict, cheie: str) -> Path | None:
     return director / setari[cheie] if setari.get(cheie) else None
 
 
-def tipareste_propunere(session: Session, actor: Actor, propunere_id: int, director_instanta: Path
-                        ) -> tuple[str, bytes]:
+def _rand_pdf(r: pc.RandPropunere) -> RandPdf:
+    return RandPdf(r.denumire, r.nr_inventar, r.um, r.pret, r.amortizare, r.an_pif,
+                   detalii_bun(r.echipament, r.serie))
+
+
+def tipareste_propunere(session: Session, actor: Actor, propunere_id: int, director_instanta: Path,
+                        pe_tipuri: bool = False) -> tuple[str, bytes]:
     cere_rol(actor, "CONSULTARE")
     propunere = _propunere(session, propunere_id)
     setari = citeste_setari(session)
@@ -46,26 +52,28 @@ def tipareste_propunere(session: Session, actor: Actor, propunere_id: int, direc
         [r for r in setari.get("propuneri_subsol", "").splitlines()],
         _sigla(director_instanta, setari, "sigla_propuneri_stanga"),
         _sigla(director_instanta, setari, "sigla_propuneri_dreapta"),
-        sef, membri,
-        [RandPdf(r.denumire, r.nr_inventar, r.um, r.pret, r.amortizare, r.an_pif) for r in randuri],
+        sef, membri, [_rand_pdf(r) for r in randuri],
+        [(nume, [_rand_pdf(r) for r in grup]) for nume, grup in pc.pe_tipuri(randuri)] if pe_tipuri else None,
     ))
     nume = _nume(propunere, ".pdf")
     jurnal.scrie(session, actor, "PDF_PROPUNERE_CASARE", "propunere_casare", propunere.id,
-                 {"fisier": nume, "bunuri": len(randuri), "stare": propunere.stare})
+                 {"fisier": nume, "bunuri": len(randuri), "stare": propunere.stare, "pe_tipuri": pe_tipuri})
     session.commit()
     return nume, continut
 
 
-def exporta_propunere(session: Session, actor: Actor, propunere_id: int) -> tuple[str, bytes]:
+def exporta_propunere(session: Session, actor: Actor, propunere_id: int, pe_tipuri: bool = False
+                      ) -> tuple[str, bytes]:
     cere_rol(actor, "CONSULTARE")
     propunere = _propunere(session, propunere_id)
     randuri = pc.randuri(session, propunere)
     titlu = " ".join(TITLURI[propunere.categorie])
     stare = "ciornă" if propunere.stare == "CIORNA" else "finalizată"
     continut = propunere_casare_xlsx(randuri, propunere.categorie, titlu,
-                                     f"Propunerea nr. {propunere.id} din {data_ro(propunere.data)} ({stare})")
+                                     f"Propunerea nr. {propunere.id} din {data_ro(propunere.data)} ({stare})",
+                                     pc.pe_tipuri(randuri) if pe_tipuri else None)
     nume = _nume(propunere, ".xlsx")
     jurnal.scrie(session, actor, "EXPORT_PROPUNERE_CASARE", "propunere_casare", propunere.id,
-                 {"fisier": nume, "bunuri": len(randuri)})
+                 {"fisier": nume, "bunuri": len(randuri), "pe_tipuri": pe_tipuri})
     session.commit()
     return nume, continut

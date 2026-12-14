@@ -19,7 +19,13 @@
       <div class="collapse navbar-collapse" id="meniu">
         <ul class="navbar-nav me-auto">
           <li class="nav-item"><a class="nav-link" href="{{ url_for('persoane.lista') }}">Persoane</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('bunuri.situatie') }}">Bunuri</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Bunuri</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{{ url_for('bunuri.situatie') }}">Situația bunurilor</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('bunuri.date_proprii') }}">Tip, echipament, serie (Excel)</a></li>
+            </ul>
+          </li>
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Documente</a>
             <ul class="dropdown-menu">
@@ -41,6 +47,7 @@
             <ul class="dropdown-menu">
               <li><a class="dropdown-item" href="{{ url_for('nomenclatoare.lista', tip='locatii') }}">Locații</a></li>
               <li><a class="dropdown-item" href="{{ url_for('nomenclatoare.lista', tip='activitati') }}">Activități</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('nomenclatoare.lista', tip='tipuri') }}">Tipuri de bunuri</a></li>
               <li><a class="dropdown-item" href="{{ url_for('comisii.lista') }}">Comisii (inventariere, casare)</a></li>
               <li><a class="dropdown-item" href="{{ url_for('nomenclatoare.grupuri') }}">Grupuri de persoane</a></li>
             </ul>

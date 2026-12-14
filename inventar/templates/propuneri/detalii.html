@@ -18,6 +18,9 @@
     {% if propunere.stare != "ANULATA" %}
     <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('propuneri.pdf', propunere_id=propunere.id) }}" target="_blank">PDF</a>
     <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('propuneri.excel', propunere_id=propunere.id) }}">Excel</a>
+    <span class="small text-muted ms-1">pe tipuri:</span>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('propuneri.pdf', propunere_id=propunere.id, tipuri=1) }}" target="_blank">PDF</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('propuneri.excel', propunere_id=propunere.id, tipuri=1) }}">Excel</a>
     {% endif %}
     {% if poate('OPERATOR') %}
     {% if propunere.stare == "CIORNA" and randuri %}
@@ -77,7 +80,9 @@
     <tr>
       <td>{{ loop.index }}</td>
       <td><a href="{{ url_for('bunuri.fisa', bun_id=r.bun_id) }}">{{ r.nr_inventar }}</a></td>
-      <td>{{ r.denumire }}</td><td>{{ r.um }}</td><td>{{ r.cont }}</td>
+      <td>{{ r.denumire }}
+        {% if r.echipament or r.serie or r.tip %}<div class="small text-muted">{{ r.tip ~ " · " if r.tip }}{{ detalii_bun(r.echipament, r.serie) }}</div>{% endif %}
+      </td><td>{{ r.um }}</td><td>{{ r.cont }}</td>
       <td class="text-end">{{ r.pret | suma }}</td>
       {% if mf %}<td class="text-end">{{ r.amortizare | suma }}</td>{% endif %}
       <td>{{ r.an_pif or "" }}</td>

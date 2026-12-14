@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import camp %}
+{% block titlu %}Tip, echipament, serie{% endblock %}
+{% block continut %}
+<h1 class="h4">Tip, echipament și serie proprie — export și import Excel</h1>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <h2 class="h6">1. Exportă</h2>
+    <p class="small text-muted">Un rând pe bun, cu gestiunea de acum. Completați coloanele <strong>Tip</strong>,
+      <strong>Echipament</strong> și <strong>Serie proprie</strong>; coloanele gri nu se importă. Tipurile
+      acceptate sunt în foaia „Tipuri” (se poate scrie codul sau denumirea).</p>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('bunuri.date_proprii_export') }}">Exportă bunurile în evidență</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('bunuri.date_proprii_export', iesite=1) }}">Include și cele ieșite</a>
+    <p class="small mt-2 mb-0"><a href="{{ url_for('nomenclatoare.lista', tip='tipuri') }}">Nomenclatorul tipurilor de bunuri</a></p>
+  </div>
+  {% if poate('OPERATOR') %}
+  <div class="col-lg-7">
+    <h2 class="h6">2. Încarcă fișierul completat</h2>
+    <p class="small text-muted">Potrivirea se face după numărul de inventar și se arată ce se schimbă.
+      <strong>Nimic nu se salvează fără confirmare.</strong> O celulă goală lasă valoarea existentă neschimbată
+      (ștergerea se face din fișa bunului).</p>
+    <form method="post" action="{{ url_for('bunuri.date_proprii_previzualizare') }}" enctype="multipart/form-data" novalidate>
+      {{ form.hidden_tag() }}
+      {{ camp(form.fisier) }}
+      {{ form.trimite(class="btn btn-primary") }}
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if analiza %}
+<hr>
+<h2 class="h5">Previzualizare</h2>
+<p>
+  <span class="badge text-bg-success">{{ analiza.schimbari | length }} bunuri de actualizat</span>
+  <span class="badge text-bg-secondary">{{ analiza.neschimbate }} neschimbate</span>
+  {% if analiza.erori %}<span class="badge text-bg-danger">{{ analiza.erori | length }} erori</span>{% endif %}
+  <span class="small text-muted ms-2">Coloane găsite: {{ analiza.coloane | join(", ") }}</span>
+</p>
+
+{% if analiza.erori %}
+<div class="alert alert-danger">
+  <strong>Aceste rânduri nu se aplică; corectați-le în fișier și încărcați din nou, dacă e cazul:</strong>
+  <ul class="mb-0">{% for e in analiza.erori[:200] %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% if analiza.erori | length > 200 %}<div>… și încă {{ analiza.erori | length - 200 }}.</div>{% endif %}
+</div>
+{% endif %}
+
+{% if analiza.schimbari %}
+<form method="post" action="{{ url_for('bunuri.date_proprii_aplicare') }}" class="mb-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="schimbari" value="{{ schimbari }}">
+  <button type="submit" class="btn btn-success">Aplică {{ analiza.schimbari | length }} actualizări</button>
+  <a class="btn btn-link" href="{{ url_for('bunuri.date_proprii') }}">Renunță</a>
+</form>
+<table class="table table-sm align-middle">
+  <thead><tr><th>Rând</th><th>Nr. inventar</th><th>Denumire</th><th>Câmp</th><th>Acum</th><th>Nou</th></tr></thead>
+  <tbody>
+  {% for s in analiza.schimbari %}
+    {% for eticheta, (vechi, nou) in s.campuri.items() %}
+    <tr>
+      {% if loop.first %}
+      <td rowspan="{{ s.campuri | length }}">{{ s.rand }}</td>
+      <td rowspan="{{ s.campuri | length }}">{{ s.nr_inventar }}</td>
+      <td rowspan="{{ s.campuri | length }}" class="small">{{ s.denumire }}</td>
+      {% endif %}
+      <td>{{ eticheta }}</td><td class="text-muted">{{ vechi or "—" }}</td><td>{{ nou }}</td>
+    </tr>
+    {% endfor %}
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="text-muted">Nu există nimic de actualizat.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

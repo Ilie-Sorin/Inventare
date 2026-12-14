@@ -29,6 +29,7 @@ from inventar.models import (
     Locatie,
     Persoana,
     Sincronizare,
+    TipBun,
     TrimitereEmail,
     grup_persoana,
 )
@@ -45,12 +46,18 @@ class Perimetru:
     grupuri: tuple[int, ...] = ()
     categorii: tuple[str, ...] = ()
     conturi: tuple[str, ...] = ()  # conturi sintetice (3 cifre)
+    # Doar pentru filtrele de listare (0 = bunurile fără tip); nu face parte din perimetrul de generare.
+    tipuri: tuple[int, ...] = ()
 
     def normalizat(self) -> "Perimetru":
         return Perimetru(**{f.name: tuple(sorted(set(getattr(self, f.name)))) for f in fields(self)})
 
     def json(self) -> str:
-        return json.dumps({k: list(v) for k, v in asdict(self.normalizat()).items()}, sort_keys=True)
+        valori = {k: list(v) for k, v in asdict(self.normalizat()).items()}
+        if not valori["tipuri"]:
+            # Perimetrele salvate înainte de tipuri nu au cheia; textul trebuie să rămână identic (UQ).
+            del valori["tipuri"]
+        return json.dumps(valori, sort_keys=True)
 
     @classmethod
     def din_json(cls, text: str) -> "Perimetru":
@@ -66,6 +73,8 @@ def _verifica_perimetru(session: Session, p: Perimetru) -> None:
                                 (Persoana, p.persoane, "persoane"), (Grup, p.grupuri, "grupuri")):
         if valori and session.scalar(select(func.count()).select_from(model).where(model.id.in_(valori))) != len(valori):
             raise EroareValidare(f"Perimetrul conține {nume} inexistente.")
+    if p.tipuri:
+        raise EroareValidare("Tipurile de bunuri se folosesc doar la listări, nu la generare.")
     if set(p.categorii) - {"MF", "OI"}:
         raise EroareValidare("Categoriile pot fi doar MF și OI.")
     if any(len(c) != 3 or not c.isdigit() for c in p.conturi):
@@ -111,7 +120,9 @@ def _randuri(data: date, p: Perimetru):
     titular = aliased(Persoana)
     interogare = (
         select(
-            Bun.id.label("bun_id"), Bun.nr_inventar, Bun.nr_inventar_vechi, Bun.denumire, Bun.um, Bun.serie,
+            Bun.id.label("bun_id"), Bun.nr_inventar, Bun.nr_inventar_vechi, Bun.denumire, Bun.um,
+            func.coalesce(Bun.serie_proprie, Bun.serie).label("serie"), Bun.echipament,
+            TipBun.id.label("tip_id"), TipBun.denumire.label("tip"),
             Bun.categorie, Cont.simbol.label("cont"), Cont.sintetic.label("cont_sintetic"), Bun.pret,
             Bun.data_amortizare_integrala,
             Persoana.id.label("persoana_id"), Persoana.nume.label("gestiune"),
@@ -123,6 +134,7 @@ def _randuri(data: date, p: Perimetru):
         .select_from(stoc)
         .join(Bun, Bun.id == stoc.c.bun_id)
         .join(Cont, Cont.id == Bun.cont_id)
+        .outerjoin(TipBun, TipBun.id == Bun.tip_id)
         .join(Persoana, Persoana.id == stoc.c.persoana_id)
         .outerjoin(titular, titular.id == Persoana.titular_id)
         .join(Locatie, Locatie.id == stoc.c.locatie_id)

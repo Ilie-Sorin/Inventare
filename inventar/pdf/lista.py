@@ -17,7 +17,7 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
 from inventar.formatare import data as data_ro
-from inventar.formatare import data_in_litere, suma
+from inventar.formatare import data_in_litere, detalii_bun, suma
 from inventar.pdf.comun import (
     FONT,
     FONT_BOLD,
@@ -54,6 +54,11 @@ class RandLista:
     pret: Decimal
     cont: str
     data_amortizare_integrala: date | None
+    echipament: str | None = None
+
+    @property
+    def detalii(self) -> str:
+        return detalii_bun(self.echipament, self.serie)
 
 
 @dataclass
@@ -174,7 +179,7 @@ def _cap_tabel(c: Canvas, sus: float) -> float:
 
 def _masoara_rand(r: RandLista) -> tuple[list[str], float]:
     randuri = imparte(r.denumire, FONT_ING, 7, COLOANE[1] - 4)
-    inaltime = len(randuri) * 8 + (7 if r.serie else 0) + 3
+    inaltime = len(randuri) * 8 + (7 if r.detalii else 0) + 3
     return randuri, max(inaltime, 11)
 
 
@@ -186,9 +191,9 @@ def _rand(c: Canvas, sus: float, nr: int, r: RandLista, categorie: str, nivel_co
     _text(c, m[1] - 2, y, str(nr), FONT, 7, "dreapta")
     for i, text in enumerate(randuri_denumire):
         _text(c, m[1] + 2, y - i * 8, text, FONT_ING, 7)
-    if r.serie:
+    if r.detalii:
         _text(c, m[1] + 6, y - len(randuri_denumire) * 8 + 1,
-              f"seria {r.serie}", FONT_ITALIC, potriveste(f"seria {r.serie}", FONT_ITALIC, 5.5, COLOANE[1] - 8))
+              r.detalii, FONT_ITALIC, potriveste(r.detalii, FONT_ITALIC, 5.5, COLOANE[1] - 8))
     _text(c, m[2] + 2, y, r.nr_inventar, FONT_ING, 7)
     if r.nr_inventar_vechi:
         loc_alaturi = COLOANE[2] - 6 - stringWidth(r.nr_inventar, FONT_ING, 7)

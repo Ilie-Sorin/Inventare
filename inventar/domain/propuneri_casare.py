@@ -199,6 +199,9 @@ class RandPropunere:
     gestiune: str | None
     locatie: str | None
     casare: str | None  # „casat nr. 7 / 02.05.2025”, „ieșit din evidență” sau None
+    serie: str | None = None  # seria proprie sau, în lipsă, cea din contabilitate
+    echipament: str | None = None
+    tip: str | None = None
 
 
 def _casare(bun: Bun, detinator: int | None, are_miscari: bool) -> str | None:
@@ -238,8 +241,20 @@ def randuri(session: Session, propunere: PropunereCasare) -> list[RandPropunere]
             b.data_pif.year if b.data_pif else None,
             persoane[pid].nume if pid else None, locatii.get(pid) if pid else None,
             _casare(b, acum.get(b.id), b.id in acum),
+            b.serie_efectiva, b.echipament, b.tip.denumire if b.tip else None,
         ))
     return rezultat
+
+
+FARA_TIP = "Fără tip"
+
+
+def pe_tipuri(randuri_propunere: list[RandPropunere]) -> list[tuple[str, list[RandPropunere]]]:
+    """Gruparea opțională pe tipuri (alfabetic, „Fără tip” la sfârșit); în grup rămâne ordinea numerelor."""
+    grupuri: dict[str, list[RandPropunere]] = {}
+    for r in randuri_propunere:
+        grupuri.setdefault(r.tip or FARA_TIP, []).append(r)
+    return sorted(grupuri.items(), key=lambda g: (g[0] == FARA_TIP, g[0].casefold()))
 
 
 def semnatari(session: Session, propunere: PropunereCasare) -> tuple[str, list[dict]]:

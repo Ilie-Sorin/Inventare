@@ -6,6 +6,7 @@
     <div class="list-group sticky-top" style="top: 1rem">
       <a class="list-group-item list-group-item-action" href="#principii">Cum funcționează aplicația</a>
       <a class="list-group-item list-group-item-action" href="#persoane">Persoane, locații, activități</a>
+      <a class="list-group-item list-group-item-action" href="#tipuri">Tip, echipament, serie</a>
       <a class="list-group-item list-group-item-action" href="#documente">Documente de mișcare</a>
       <a class="list-group-item list-group-item-action" href="#bon">Bonul de mișcare (PDF)</a>
       <a class="list-group-item list-group-item-action" href="#inventare">Inventare și tipărire</a>
@@ -24,7 +25,8 @@
       și <strong>în ce activitate</strong> se află fiecare bun și, la orice dată, generează listele de inventariere (formular 14-3-12),
       declarațiile, centralizatoarele și exporturile.</p>
     <ul>
-      <li>Datele bunului (denumire, cont, valoare, serie etc.) vin din exportul contabil și <strong>nu se modifică</strong> în aplicație.</li>
+      <li>Datele bunului (denumire, cont, valoare, serie etc.) vin din exportul contabil și <strong>nu se modifică</strong> în aplicație.
+        Excepție: tipul bunului, numele echipamentului și seria proprie, ținute doar în aplicație (vezi mai jos).</li>
       <li>Mișcarea bunurilor (intrare, transfer, ieșire) se face numai prin <strong>documente</strong>; un bun nu se mută „direct”.</li>
       <li>Listele se tipăresc din <strong>inventarul generat</strong> (o fotografie a situației la data aleasă), nu din situația curentă.</li>
     </ul>
@@ -38,6 +40,22 @@
       <li>La semnături și la e-mail apare titularul (sau gestiunea, dacă nu are titular).</li>
       <li>Nimic folosit în documente nu se șterge; înregistrările se dezactivează.</li>
     </ul>
+
+    <h2 class="h5 mt-4" id="tipuri">Tip, echipament, serie</h2>
+    <p>Fiecare bun poate avea, pe lângă datele din contabilitate, trei date proprii. Sincronizarea cu contabilitatea nu le modifică.</p>
+    <ul>
+      <li><strong>Tipul</strong> (mobilier, imprimante, electrice generale…), din <em>Nomenclatoare → Tipuri de bunuri</em>; aceeași listă
+        pentru MF și OI. Un tip dezactivat rămâne la bunurile care îl au, dar nu se mai poate alege.</li>
+      <li><strong>Echipamentul</strong>: marca și modelul (ex. „HP LaserJet Pro M404dn”). Apare sub denumire, cu litere mici, pe liste,
+        pe bonul de mișcare și pe propunerile de casare.</li>
+      <li><strong>Seria proprie</strong>: pe documente se tipărește seria proprie; dacă lipsește, cea din contabilitate.</li>
+    </ul>
+    <p>Se completează din fișa bunului sau, pentru multe bunuri, din <em>Bunuri → Tip, echipament, serie (Excel)</em>: exportați,
+      completați coloanele Tip (codul sau denumirea), Echipament și Serie proprie, apoi încărcați fișierul. Vedeți ce se schimbă
+      și confirmați. O celulă goală lasă valoarea neschimbată; ștergerea se face din fișa bunului.
+      Situația bunurilor se poate filtra după tip și căuta după echipament sau serie; la <em>Listări</em> există filtrul
+      „Tipuri” și centralizatorul „pe tipuri de bunuri”. Modificarea acestor date marchează <em>neactualizat</em> inventarul
+      generat care conține bunul.</p>
 
     <h2 class="h5 mt-4" id="documente">Documente de mișcare</h2>
     <table class="table table-sm">
@@ -92,6 +110,7 @@
     <h2 class="h5 mt-4" id="email">Trimiterea prin e-mail</h2>
     <p>Din pagina inventarului, <em>E-mail</em> pregătește câte un mesaj pe titular, cu PDF-urile tuturor gestiunilor lui.
       Listele se trimit mereu; declarațiile de început și cele de sfârșit se bifează sau se debifează în previzualizare (implicit amândouă).
+      Listele trimise sunt mereu complete (filtrul pe tipuri nu se aplică la e-mail).
       Verificați destinatarii în previzualizare și confirmați. Titularii fără adresă apar separat. Cei cu eroare se pot retrimite.
       Adresele se pot completa din <em>Persoane → E-mailuri (Excel)</em>. „Trimis” înseamnă că serverul de e-mail a acceptat mesajul.</p>
 
@@ -110,7 +129,7 @@
       <li><em>Finalizează</em> fixează valorile, amortizarea, comisia și șeful administrației; propunerea nu se mai modifică.
         O propunere se poate <em>anula</em>, cu motiv; bunurile ei pot intra apoi într-o propunere nouă.</li>
       <li><em>PDF</em> tipărește lista după model (ciorna apare marcată „CIORNĂ”); <em>Excel</em> o exportă, cu gestiunea și
-        locația fiecărui bun.</li>
+        locația fiecărui bun. Variantele <em>pe tipuri</em> grupează bunurile după tip, cu subtotal pe fiecare tip.</li>
     </ol>
     <p>Propunerea <strong>nu scoate bunurile din gestiune</strong>: ele rămân pe liste până la sincronizarea cu casarea din
       contabilitate. După sincronizare, coloana „Casare” din propunere arată numărul și data casării.</p>

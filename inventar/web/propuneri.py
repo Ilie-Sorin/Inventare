@@ -155,7 +155,8 @@ def anuleaza(propunere_id: int):
 def pdf(propunere_id: int):
     try:
         nume, continut = tiparire_propunere.tipareste_propunere(db.session, actor_curent(), propunere_id,
-                                                                Path(current_app.instance_path))
+                                                                Path(current_app.instance_path),
+                                                                pe_tipuri=request.args.get("tipuri") == "1")
     except EroareValidare as e:
         arata_eroare(e)
         return _inapoi(propunere_id)
@@ -166,7 +167,8 @@ def pdf(propunere_id: int):
 @login_required
 def excel(propunere_id: int):
     try:
-        nume, continut = tiparire_propunere.exporta_propunere(db.session, actor_curent(), propunere_id)
+        nume, continut = tiparire_propunere.exporta_propunere(db.session, actor_curent(), propunere_id,
+                                                              pe_tipuri=request.args.get("tipuri") == "1")
     except EroareValidare as e:
         arata_eroare(e)
         return _inapoi(propunere_id)

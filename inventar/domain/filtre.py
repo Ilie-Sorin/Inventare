@@ -7,7 +7,7 @@ from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.orm import Session
 
 from inventar.domain.generare import Perimetru
-from inventar.models import Activitate, Grup, InventarLinie, Locatie, Persoana, grup_persoana
+from inventar.models import Activitate, Grup, InventarLinie, Locatie, Persoana, TipBun, grup_persoana
 
 
 def conditii(filtru: Perimetru) -> list[ColumnElement[bool]]:
@@ -23,6 +23,9 @@ def conditii(filtru: Perimetru) -> list[ColumnElement[bool]]:
         rezultat.append(InventarLinie.categorie.in_(filtru.categorii))
     if filtru.conturi:
         rezultat.append(InventarLinie.cont_sintetic.in_(filtru.conturi))
+    if filtru.tipuri:
+        cu_tip = InventarLinie.tip_id.in_([t for t in filtru.tipuri if t])
+        rezultat.append(or_(cu_tip, InventarLinie.tip_id.is_(None)) if 0 in filtru.tipuri else cu_tip)
     return rezultat
 
 
@@ -44,4 +47,7 @@ def descriere(session: Session, filtru: Perimetru) -> str:
         parti.append(f"Categorii: {', '.join(p.categorii)}")
     if p.conturi:
         parti.append(f"Conturi: {', '.join(p.conturi)}")
+    if p.tipuri:
+        nume = list(session.scalars(select(TipBun.denumire).where(TipBun.id.in_(p.tipuri)).order_by(TipBun.denumire)))
+        parti.append(f"Tipuri: {', '.join(nume + (['fără tip'] if 0 in p.tipuri else []))}")
     return "; ".join(parti)

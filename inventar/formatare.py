@@ -18,5 +18,10 @@ def data(valoare: date | None) -> str:
     return f"{valoare:%d.%m.%Y}" if valoare else ""
 
 
+def detalii_bun(echipament: str | None, serie: str | None) -> str:
+    """Rândul mic de sub denumire: „HP LaserJet M404, seria ABC123”."""
+    return ", ".join(x for x in (echipament, f"seria {serie}" if serie else None) if x)
+
+
 def data_in_litere(valoare: date) -> str:
     return f"{valoare.day} {LUNI[valoare.month - 1]} {valoare.year}"

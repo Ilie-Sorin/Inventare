@@ -13,6 +13,7 @@ from inventar.domain.filtre import conditii
 from inventar.domain.generare import Perimetru
 from inventar.models import InventarLinie
 
+FARA_TIP = "Fără tip"
 DENUMIRI_CATEGORII = {"MF": "MF — Mijloace fixe", "OI": "OI — Obiecte de inventar"}
 
 # tip → (titlu, niveluri de grupare); ultimul nivel e rândul de detaliu.
@@ -22,6 +23,7 @@ TIPURI = {
     "locatii": ("pe locații", (InventarLinie.locatie, InventarLinie.categorie, InventarLinie.cont_sintetic)),
     "activitati": ("pe activități", (InventarLinie.activitate, InventarLinie.categorie, InventarLinie.cont_sintetic)),
     "gestiuni": ("pe gestiuni", (InventarLinie.gestiune, InventarLinie.categorie)),
+    "tipuri": ("pe tipuri de bunuri", (func.coalesce(InventarLinie.tip, FARA_TIP), InventarLinie.categorie)),
 }
 
 

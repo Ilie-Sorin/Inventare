@@ -9,7 +9,7 @@ from wtforms.validators import DataRequired
 from inventar.domain import nomenclatoare
 from inventar.domain.comun import EroareValidare
 from inventar.extensions import db
-from inventar.models import Activitate, Grup, Locatie, Persoana
+from inventar.models import Activitate, Grup, Locatie, Persoana, TipBun
 from inventar.web import actor_curent, arata_eroare, rol_necesar
 from inventar.web.formulare import OBLIGATORIU, FormularNomenclator
 
@@ -18,6 +18,7 @@ bp = Blueprint("nomenclatoare", __name__)
 TIPURI = {
     "locatii": {"model": Locatie, "titlu": "Locații", "singular": "locație"},
     "activitati": {"model": Activitate, "titlu": "Activități", "singular": "activitate"},
+    "tipuri": {"model": TipBun, "titlu": "Tipuri de bunuri", "singular": "tip de bun"},
 }
 
 

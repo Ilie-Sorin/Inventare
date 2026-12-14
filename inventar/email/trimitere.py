@@ -8,7 +8,7 @@ la cei cu eroare. Atașamentele se generează la trimitere, din instantaneu.
 import json
 import secrets
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -75,6 +75,8 @@ def previzualizare(session: Session, inventar_id: int, filtru: Perimetru = Perim
                    declaratii: frozenset[str] = DECLARATII) -> Previzualizare:
     if not declaratii <= DECLARATII:
         raise EroareValidare("Tip de declarație necunoscut.")
+    # Titularii primesc mereu listele complete ale gestiunilor: filtrul pe tipuri de bunuri nu se aplică.
+    filtru = replace(filtru, tipuri=())
     tipuri = [(tip, prefix) for tip, prefix in TIPURI_ATASAMENTE if tip == "liste" or tip in declaratii]
     inventar = inventar_actual(session, inventar_id)
     pe_titular: dict[int, Destinatar] = {}
@@ -108,6 +110,7 @@ def porneste(session: Session, actor: Actor, inventar_id: int, director_instanta
     cere_rol(actor, "OPERATOR")
     if not citeste_smtp(session, director_instanta, cu_parola=False).configurat:
         raise EroareValidare("Setările SMTP nu sunt completate; administratorul le introduce în Administrare → E-mail.")
+    filtru = replace(filtru, tipuri=())
     p = previzualizare(session, inventar_id, filtru, declaratii)
     if not p.destinatari:
         raise EroareValidare("Niciun titular din selecție nu are adresă de e-mail.")

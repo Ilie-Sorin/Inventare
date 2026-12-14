@@ -48,7 +48,10 @@ class InventarLinie(db.Model):
     nr_inventar_vechi: Mapped[str | None] = mapped_column(String(32))
     denumire: Mapped[str] = mapped_column(String(500))
     um: Mapped[str] = mapped_column(String(16))
-    serie: Mapped[str | None] = mapped_column(String(200))
+    serie: Mapped[str | None] = mapped_column(String(200))  # seria proprie sau, în lipsă, cea contabilă
+    echipament: Mapped[str | None] = mapped_column(String(200))
+    tip_id: Mapped[int | None] = mapped_column(ForeignKey("tip_bun.id"))
+    tip: Mapped[str | None] = mapped_column(String(200))
     categorie: Mapped[str] = mapped_column(String(2))
     cont: Mapped[str] = mapped_column(String(32))
     cont_sintetic: Mapped[str] = mapped_column(String(3))

@@ -18,6 +18,7 @@ COLOANE_LINII = (
     ("serie", "Serie"), ("um", "U/M"), ("categorie", "Categorie"), ("cont", "Cont"),
     ("cont_sintetic", "Cont sintetic"), ("pret", "Valoare"), ("data_amortizare_integrala", "Data amortizării integrale"),
     ("gestiune", "Gestiune"), ("titular", "Titular"), ("locatie", "Locație"), ("activitate", "Activitate"),
+    ("tip", "Tip"), ("echipament", "Echipament"),
 )
 FORMAT_BANI = "#,##0.00"
 FORMAT_DATA = "DD.MM.YYYY"
@@ -49,7 +50,7 @@ def linii_xlsx(linii: Iterable, titlu: str) -> bytes:
         foaie.cell(rand, 10).number_format = FORMAT_DATA
     foaie.freeze_panes = "A2"
     foaie.auto_filter.ref = foaie.dimensions
-    _latimi(foaie, (12, 12, 45, 14, 6, 9, 14, 9, 13, 13, 30, 30, 22, 22))
+    _latimi(foaie, (12, 12, 45, 14, 6, 9, 14, 9, 13, 13, 30, 30, 22, 22, 20, 30))
     carte.properties.title = titlu
     return _salveaza(carte)
 
@@ -116,12 +117,16 @@ def tabele_xlsx(foi: list[tuple[str, list[str], list[list]]], titlu: str) -> byt
     return _salveaza(carte)
 
 
-def propunere_casare_xlsx(randuri: list, categorie: str, titlu: str, subtitlu: str) -> bytes:
-    """Coloanele listei tipărite, plus contul, gestiunea, locația și starea casării (pentru verificări)."""
+def propunere_casare_xlsx(randuri: list, categorie: str, titlu: str, subtitlu: str,
+                          grupuri: list[tuple[str, list]] | None = None) -> bytes:
+    """Coloanele listei tipărite, plus contul, gestiunea, locația, casarea, tipul, echipamentul și seria.
+
+    Cu `grupuri`, rândurile sunt pe tipuri de bunuri, cu subtotal după fiecare tip.
+    """
     mf = categorie == "MF"
     cap = ["Nr. crt.", "Denumire produs", "Nr. inventar", "U.M.", "Preț unitar", "Cantitatea", "Valoarea"]
     cap += ["Amortizare calculată"] if mf else []
-    cap += ["Anul punerii în funcțiune", "Cont", "Gestiune", "Locație", "Casare"]
+    cap += ["Anul punerii în funcțiune", "Cont", "Gestiune", "Locație", "Casare", "Tip", "Echipament", "Serie"]
     carte = Workbook()
     foaie = carte.active
     foaie.title = "Propunere"
@@ -133,22 +138,34 @@ def propunere_casare_xlsx(randuri: list, categorie: str, titlu: str, subtitlu: s
     for celula in foaie[4]:
         celula.font = Font(bold=True)
     coloane_bani = (5, 7, 8) if mf else (5, 7)
-    for i, r in enumerate(randuri, start=1):
-        rand = [i, r.denumire, r.nr_inventar, r.um, r.pret, 1, r.pret]
-        rand += [r.amortizare] if mf else []
-        rand += [r.an_pif, r.cont, r.gestiune, r.locatie, r.casare]
-        foaie.append(rand)
+
+    def adauga_total(eticheta: str, randuri_total: list) -> None:
+        total = ["", eticheta, "", "", "", len(randuri_total), sum((r.pret for r in randuri_total), Decimal(0))]
+        if mf:
+            total.append(sum((r.amortizare or Decimal(0) for r in randuri_total), Decimal(0)))
+        foaie.append(total)
+        for c in range(1, len(total) + 1):
+            foaie.cell(foaie.max_row, c).font = Font(bold=True)
         for c in coloane_bani:
             foaie.cell(foaie.max_row, c).number_format = FORMAT_BANI
-    total = ["", "TOTAL", "", "", "", len(randuri), sum((r.pret for r in randuri), Decimal(0))]
-    if mf:
-        total.append(sum((r.amortizare or Decimal(0) for r in randuri), Decimal(0)))
-    foaie.append(total)
-    for c in range(1, len(total) + 1):
-        foaie.cell(foaie.max_row, c).font = Font(bold=True)
-    for c in coloane_bani:
-        foaie.cell(foaie.max_row, c).number_format = FORMAT_BANI
+
+    numar = 0
+    for nume, randuri_grup in grupuri or [(None, randuri)]:
+        if nume is not None:
+            foaie.append(["", nume])
+            foaie.cell(foaie.max_row, 2).font = Font(bold=True, italic=True)
+        for r in randuri_grup:
+            numar += 1
+            rand = [numar, r.denumire, r.nr_inventar, r.um, r.pret, 1, r.pret]
+            rand += [r.amortizare] if mf else []
+            rand += [r.an_pif, r.cont, r.gestiune, r.locatie, r.casare, r.tip, r.echipament, r.serie]
+            foaie.append(rand)
+            for c in coloane_bani:
+                foaie.cell(foaie.max_row, c).number_format = FORMAT_BANI
+        if nume is not None:
+            adauga_total(f"Total {nume}", randuri_grup)
+    adauga_total("TOTAL", randuri)
     foaie.freeze_panes = "A5"
-    _latimi(foaie, (7, 45, 12, 6, 12, 9, 12) + ((12,) if mf else ()) + (10, 14, 30, 20, 24))
+    _latimi(foaie, (7, 45, 12, 6, 12, 9, 12) + ((12,) if mf else ()) + (10, 14, 30, 20, 24, 18, 30, 20))
     carte.properties.title = titlu
     return _salveaza(carte)

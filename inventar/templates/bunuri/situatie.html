@@ -40,20 +40,30 @@
       {% for s in sintetice %}<option {{ "selected" if filtre.sintetic == s }}>{{ s }}</option>{% endfor %}
     </select>
   </div>
+  <div class="col-md-2">
+    <select name="tip_id" class="form-select" aria-label="Tip de bun">
+      <option value="">Toate tipurile</option>
+      <option value="0" {{ "selected" if filtre.tip_id == "0" }}>— fără tip —</option>
+      {% for id, den in tipuri %}<option value="{{ id }}" {{ "selected" if filtre.tip_id == id | string }}>{{ den }}</option>{% endfor %}
+    </select>
+  </div>
   <div class="col-md-4"><input type="search" name="q" value="{{ filtre.q }}" class="form-control"
-                               placeholder="Nr. inventar sau denumire" aria-label="Caută"></div>
+                               placeholder="Nr. inventar, denumire, echipament sau serie" aria-label="Caută"></div>
   <div class="col-md-1"><button class="btn btn-secondary w-100">Arată</button></div>
 </form>
 
 <p class="small">{{ numar }} bunuri, valoare totală <strong>{{ valoare | suma }}</strong></p>
 <table class="table table-sm table-hover align-middle">
-  <thead><tr><th>Nr. inventar</th><th>Denumire</th><th>Cat.</th><th>Cont</th><th class="text-end">Valoare</th>
+  <thead><tr><th>Nr. inventar</th><th>Denumire</th><th>Tip</th><th>Cat.</th><th>Cont</th><th class="text-end">Valoare</th>
     <th>Gestiune</th><th>Locație</th><th>Activitate</th></tr></thead>
   <tbody>
   {% for b, p, locatie, activitate in randuri %}
     <tr>
       <td><a href="{{ url_for('bunuri.fisa', bun_id=b.id) }}">{{ b.nr_inventar }}</a></td>
-      <td>{{ b.denumire }}</td>
+      <td>{{ b.denumire }}
+        {% if b.echipament or b.serie_efectiva %}<div class="small text-muted">{{ b.echipament or "" }}{% if b.echipament and b.serie_efectiva %}, {% endif %}{% if b.serie_efectiva %}seria {{ b.serie_efectiva }}{% endif %}</div>{% endif %}
+      </td>
+      <td class="small">{{ b.tip.denumire if b.tip else "" }}</td>
       <td>{{ b.categorie }}</td>
       <td>{{ b.cont.simbol }}</td>
       <td class="text-end">{{ b.pret | suma }}</td>
@@ -62,7 +72,7 @@
       <td>{{ activitate or "" }}</td>
     </tr>
   {% else %}
-    <tr><td colspan="8" class="text-muted">Niciun bun.</td></tr>
+    <tr><td colspan="9" class="text-muted">Niciun bun.</td></tr>
   {% endfor %}
   </tbody>
 </table>

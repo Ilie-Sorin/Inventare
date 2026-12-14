@@ -72,7 +72,7 @@ def liste_din_inventar(session: Session, inventar: Inventar, filtru: Perimetru) 
                                  comisii.get(linie.locatie_id, []))
         liste[cheie].randuri.append(RandLista(
             linie.nr_inventar, linie.nr_inventar_vechi, linie.denumire, linie.serie, linie.um, linie.pret,
-            linie.cont, linie.data_amortizare_integrala,
+            linie.cont, linie.data_amortizare_integrala, linie.echipament,
         ))
     return list(liste.values())
 

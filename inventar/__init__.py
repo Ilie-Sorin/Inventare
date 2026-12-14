@@ -41,6 +41,7 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     app.add_template_filter(formatare.data, "data_ro")
     app.add_template_filter(formatare.suma, "suma")
+    app.add_template_global(formatare.detalii_bun, "detalii_bun")
 
     @app.context_processor
     def drepturi_sablon():

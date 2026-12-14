@@ -150,7 +150,7 @@ def stergere(inventar_id: int):
     return redirect(url_for(".detalii", inventar_id=inventar_id))
 
 
-CHEI_FILTRU = ("locatii", "activitati", "persoane", "grupuri", "categorii", "conturi")
+CHEI_FILTRU = ("locatii", "activitati", "persoane", "grupuri", "categorii", "conturi", "tipuri")
 
 
 def filtru_din_cerere() -> Perimetru:
@@ -160,6 +160,7 @@ def filtru_din_cerere() -> Perimetru:
         persoane=tuple(a.getlist("persoane", type=int)), grupuri=tuple(a.getlist("grupuri", type=int)),
         categorii=tuple(c for c in a.getlist("categorii") if c in ("MF", "OI")),
         conturi=tuple(c for c in a.getlist("conturi") if c.isdigit()),
+        tipuri=tuple(a.getlist("tipuri", type=int)),
     )
 
 
@@ -189,6 +190,7 @@ def listari(inventar_id: int):
         "grupuri": [(g.id, g.denumire) for g in db.session.scalars(select(Grup).order_by(Grup.denumire))],
         "categorii": [("MF", "Mijloace fixe"), ("OI", "Obiecte de inventar")],
         "conturi": [(c, c) for (c,) in distincte(InventarLinie.cont_sintetic)],
+        "tipuri": [(t or 0, d or "— fără tip —") for t, d in distincte(InventarLinie.tip_id, InventarLinie.tip)],
     }
     tip = request.args.get("centralizator")
     randuri = centralizator(db.session, inventar.id, tip, filtru) if tip in TIPURI_CENTRALIZATOR else None

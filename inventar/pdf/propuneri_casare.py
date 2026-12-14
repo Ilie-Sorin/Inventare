@@ -40,6 +40,7 @@ class RandPdf:
     pret: Decimal
     amortizare: Decimal | None
     an_pif: int | None
+    detalii: str = ""  # echipament, seria
 
 
 @dataclass
@@ -55,6 +56,8 @@ class DocumentPropunere:
     sef_administratie: str
     membri: list[dict]  # {"nume", "calitate"}, în ordinea comisiei
     randuri: list[RandPdf] = field(default_factory=list)
+    # Opțional: aceleași rânduri grupate pe tipuri de bunuri, cu subtotal pe fiecare tip.
+    grupuri: list[tuple[str, list[RandPdf]]] | None = None
 
 
 def _stiluri() -> dict[str, ParagraphStyle]:
@@ -106,21 +109,43 @@ def _tabel(doc: DocumentPropunere, s: dict) -> Table:
     twips = [472, 4206, 851, 567, 850, 688, 1013, 1073, 1086] if mf else [567, 4111, 851, 567, 850, 688, 1155, 1276]
     latimi = [t * LATIME / sum(twips) for t in twips]
 
-    date_tabel: list = [[Paragraph(c, s["cap"]) for c in cap]]
-    for i, r in enumerate(doc.randuri, start=1):
-        rand = [str(i), Paragraph(escape(r.denumire), s["celula"]), r.nr_inventar, r.um,
+    def rand_bun(i: int, r: RandPdf) -> list:
+        denumire = escape(r.denumire)
+        if r.detalii:
+            denumire += f"<br/><font size='6.5'><i>{escape(r.detalii)}</i></font>"
+        rand = [str(i), Paragraph(denumire, s["celula"]), r.nr_inventar, r.um,
                 suma(r.pret, separator_mii=False), "1", suma(r.pret, separator_mii=False)]
         if mf:
             rand.append(suma(r.amortizare, separator_mii=False))
         rand.append(str(r.an_pif) if r.an_pif else "")
-        date_tabel.append(rand)
-    total = sum((r.pret for r in doc.randuri), Decimal(0))
-    if mf:
-        total_amortizare = sum((r.amortizare or Decimal(0) for r in doc.randuri), Decimal(0))
-        date_tabel.append(["", "TOTAL", "", "", "", "", suma(total, separator_mii=False),
-                           suma(total_amortizare, separator_mii=False), ""])
+        return rand
+
+    def rand_total(eticheta: str, randuri: list[RandPdf]) -> list:
+        total = suma(sum((r.pret for r in randuri), Decimal(0)), separator_mii=False)
+        if mf:
+            amortizare = sum((r.amortizare or Decimal(0) for r in randuri), Decimal(0))
+            return ["", eticheta, "", "", "", "", total, suma(amortizare, separator_mii=False), ""]
+        return ["", eticheta, "", "", "", "", total, ""]
+
+    date_tabel: list = [[Paragraph(c, s["cap"]) for c in cap]]
+    stil_grupuri: list = []
+    if doc.grupuri:
+        i = 0
+        for nume, randuri in doc.grupuri:
+            n = len(date_tabel)
+            date_tabel.append([nume] + [""] * (len(cap) - 1))
+            stil_grupuri += [("SPAN", (0, n), (-1, n)), ("ALIGN", (0, n), (-1, n), "LEFT"),
+                             ("FONT", (0, n), (-1, n), FONT_ING_BOLD, 8.5),
+                             ("BACKGROUND", (0, n), (-1, n), colors.HexColor("#fafafa"))]
+            for r in randuri:
+                i += 1
+                date_tabel.append(rand_bun(i, r))
+            n = len(date_tabel)
+            date_tabel.append(rand_total(f"Total {nume}", randuri))
+            stil_grupuri += [("FONT", (0, n), (-1, n), FONT_ING_BOLD, 8)]
     else:
-        date_tabel.append(["", "TOTAL", "", "", "", "", suma(total, separator_mii=False), ""])
+        date_tabel += [rand_bun(i, r) for i, r in enumerate(doc.randuri, start=1)]
+    date_tabel.append(rand_total("TOTAL", doc.randuri))
 
     stil = [
         ("FONT", (0, 1), (-1, -1), FONT_ING, 8), ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9a9a9a")),
@@ -140,7 +165,7 @@ def _tabel(doc: DocumentPropunere, s: dict) -> Table:
         stil += [("SPAN", (1, -1), (5, -1)), ("ALIGN", (1, -1), (5, -1), "RIGHT"),
                  ("FONT", (1, -1), (5, -1), FONT_ING, 8.5), ("FONT", (6, -1), (6, -1), FONT_BOLD_ITALIC, 8.5)]
     tabel = Table(date_tabel, colWidths=latimi, repeatRows=1)
-    tabel.setStyle(TableStyle(stil))
+    tabel.setStyle(TableStyle(stil + stil_grupuri))
     return tabel
 
 
