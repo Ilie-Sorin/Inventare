@@ -37,6 +37,8 @@ from inventar.tiparire import (
 
 # (tip, prefixul fișierului) — aceleași nume ca la tipărire.
 TIPURI_ATASAMENTE = (("liste", "Inventar"), ("inceput", "Declaratii_inceput"), ("sfarsit", "Declaratii_sfarsit"))
+# Listele merg mereu; declarațiile le alege operatorul (implicit amândouă).
+DECLARATII = frozenset({"inceput", "sfarsit"})
 
 
 @dataclass
@@ -69,7 +71,11 @@ def completeaza(text: str, destinatar: Destinatar, inventar: Inventar) -> str:
                                     locatie=", ".join(destinatar.locatii)))
 
 
-def previzualizare(session: Session, inventar_id: int, filtru: Perimetru = Perimetru()) -> Previzualizare:
+def previzualizare(session: Session, inventar_id: int, filtru: Perimetru = Perimetru(),
+                   declaratii: frozenset[str] = DECLARATII) -> Previzualizare:
+    if not declaratii <= DECLARATII:
+        raise EroareValidare("Tip de declarație necunoscut.")
+    tipuri = [(tip, prefix) for tip, prefix in TIPURI_ATASAMENTE if tip == "liste" or tip in declaratii]
     inventar = inventar_actual(session, inventar_id)
     pe_titular: dict[int, Destinatar] = {}
     for linie in linii_filtrate(session, inventar, filtru):
@@ -78,8 +84,8 @@ def previzualizare(session: Session, inventar_id: int, filtru: Perimetru = Perim
             d.gestiuni.append(linie.gestiune)
         if linie.locatie not in d.locatii:
             d.locatii.append(linie.locatie)
-        # Pentru fiecare gestiune × categorie: lista, declarația de început și cea de sfârșit.
-        for tip, prefix in TIPURI_ATASAMENTE:
+        # Pentru fiecare gestiune × categorie: lista și declarațiile alese.
+        for tip, prefix in tipuri:
             atasament = {"persoana_id": linie.persoana_id, "gestiune": linie.gestiune, "categorie": linie.categorie,
                          "tip": tip,
                          "fisier": nume_fisier(prefix, inventar.data.isoformat(), linie.gestiune, linie.categorie)}
@@ -97,12 +103,12 @@ def previzualizare(session: Session, inventar_id: int, filtru: Perimetru = Perim
 
 
 def porneste(session: Session, actor: Actor, inventar_id: int, director_instanta: Path,
-             filtru: Perimetru = Perimetru()) -> str:
+             filtru: Perimetru = Perimetru(), declaratii: frozenset[str] = DECLARATII) -> str:
     """Creează lotul (un rând IN_ASTEPTARE pe destinatar); trimiterea propriu-zisă e `trimite_lot`."""
     cere_rol(actor, "OPERATOR")
     if not citeste_smtp(session, director_instanta, cu_parola=False).configurat:
         raise EroareValidare("Setările SMTP nu sunt completate; administratorul le introduce în Administrare → E-mail.")
-    p = previzualizare(session, inventar_id, filtru)
+    p = previzualizare(session, inventar_id, filtru, declaratii)
     if not p.destinatari:
         raise EroareValidare("Niciun titular din selecție nu are adresă de e-mail.")
     lot, acum = secrets.token_hex(8), datetime.now()
@@ -113,7 +119,8 @@ def porneste(session: Session, actor: Actor, inventar_id: int, director_instanta
             subiect=completeaza(p.subiect, d, p.inventar), corp=completeaza(p.corp, d, p.inventar),
         ))
     jurnal.scrie(session, actor, "EMAIL_LOT", "inventar", p.inventar.id, {
-        "lot": lot, "filtru": json.loads(filtru.json()), "destinatari": len(p.destinatari),
+        "lot": lot, "filtru": json.loads(filtru.json()),
+        "declaratii": sorted(declaratii), "destinatari": len(p.destinatari),
         "fara_adresa": [d.nume for d in p.fara_adresa],
     })
     session.commit()

@@ -458,7 +458,8 @@ Lucrează **o fază pe rând**. La finalul fiecărei faze: teste verzi, scurt re
 - După faza 9 (2026-10-15), cerute de utilizator:
   - **Bon de mișcare (PDF)** pentru documentele VALIDAT de tip INTRARE / TRANSFER / IESIRE (`pdf/document_miscare.py`, `tiparire_document.py`, ruta `documente.pdf`, butonul „Tipărește PDF”): A4 portret, titlu generic fără cod de formular (decis de utilizator), semnături doar Predă / Primește, locația și activitatea de la data documentului; jurnal `PDF_DOCUMENT`. Ciornele și cele anulate nu se tipăresc.
   - **Meniul „Ajutor”**: manualul de utilizare, pagină statică în aplicație (`web/ajutor.py`, `templates/ajutor/manual.html`), vizibilă tuturor utilizatorilor autentificați. Se actualizează manual când se schimbă fluxurile.
-- **Toate fazele sunt terminate.** Nu mai sunt decizii deschise. 287 de teste verzi.
+- 2026-12-14: serverul de producție are Python 3.14 (pachete în `wheels-py314\`, copiat ca `wheels`) și se numește BT5011.AD.FISC (`scripts/Caddyfile`). La trimiterea pe e-mail, operatorul bifează în previzualizare declarațiile de început și / sau de sfârșit (implicit amândouă; listele merg mereu); alegerea se păstrează în atașamentele fiecărui rând, deci și la retrimitere.
+- **Toate fazele sunt terminate.** Nu mai sunt decizii deschise. 295 de teste verzi.
 - Convenție stabilită: serviciile publice primesc `(session, actor, ...)`, verifică rolul, scriu în jurnal și fac ele `commit`; `jurnal.scrie` nu face commit.
 - Dezvoltarea rulează pe Python 3.13 (3.12 nu e instalat pe mașina de dezvoltare).
 - Cerințele complete (cu justificări) sunt în documentul „Aplicație liste de inventariere — Cerințe”. Acest fișier conține tot ce e necesar pentru implementare.

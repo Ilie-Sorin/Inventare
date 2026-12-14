@@ -26,6 +26,14 @@ def _director() -> Path:
     return Path(current_app.instance_path)
 
 
+def declaratii_din_cerere() -> frozenset[str]:
+    """Fără „alegere” în adresă (prima deschidere) se trimit ambele declarații, ca înainte;
+    o căsuță debifată nu apare deloc în formular, de aceea e nevoie de marcaj."""
+    if not request.args.get("alegere"):
+        return trimitere.DECLARATII
+    return frozenset(request.args.getlist("declaratii")) & trimitere.DECLARATII
+
+
 def porneste_firul(lot: str, actor: Actor) -> None:
     """Trimiterea durează (atașamente + SMTP), deci rulează separat; pagina lotului urmărește progresul."""
     app = current_app._get_current_object()
@@ -53,10 +61,10 @@ def porneste_firul(lot: str, actor: Actor) -> None:
 @bp.route("/inventare/<int:inventar_id>/email", methods=["GET", "POST"])
 @rol_necesar("OPERATOR")
 def previzualizare(inventar_id: int):
-    filtru = filtru_din_cerere()
+    filtru, declaratii = filtru_din_cerere(), declaratii_din_cerere()
     if request.method == "POST":
         try:
-            lot = trimitere.porneste(db.session, actor_curent(), inventar_id, _director(), filtru)
+            lot = trimitere.porneste(db.session, actor_curent(), inventar_id, _director(), filtru, declaratii)
         except EroareValidare as e:
             arata_eroare(e)
         else:
@@ -64,13 +72,13 @@ def previzualizare(inventar_id: int):
             flash("Trimiterea a pornit.", "success")
             return redirect(url_for(".lot", lot=lot))
     try:
-        p = trimitere.previzualizare(db.session, inventar_id, filtru)
+        p = trimitere.previzualizare(db.session, inventar_id, filtru, declaratii)
     except EroareValidare as e:
         arata_eroare(e)
         return redirect(url_for("inventare.detalii", inventar_id=inventar_id))
     exemplu = p.destinatari[0] if p.destinatari else None
     return render_template(
-        "email/previzualizare.html", p=p, argumente=argumente_filtru(),
+        "email/previzualizare.html", p=p, argumente=argumente_filtru(), declaratii=declaratii,
         smtp_configurat=citeste_smtp(db.session, _director(), cu_parola=False).configurat,
         subiect=trimitere.completeaza(p.subiect, exemplu, p.inventar) if exemplu else p.subiect,
         corp=trimitere.completeaza(p.corp, exemplu, p.inventar) if exemplu else p.corp,

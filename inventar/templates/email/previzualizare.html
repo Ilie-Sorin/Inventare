@@ -8,6 +8,22 @@
 <div class="alert alert-danger">Setările SMTP nu sunt completate. Administratorul le introduce în Administrare → E-mail (SMTP).</div>
 {% endif %}
 
+<form method="get" class="card card-body py-2 mb-3">
+  {% for cheie, valori in argumente.items() %}{% for v in valori %}
+  <input type="hidden" name="{{ cheie }}" value="{{ v }}">{% endfor %}{% endfor %}
+  <input type="hidden" name="alegere" value="1">
+  <div class="d-flex flex-wrap align-items-center gap-3 small">
+    <span><strong>Atașamente:</strong> listele de inventariere, plus</span>
+    {% for cod, eticheta in [("inceput", "declarațiile de început"), ("sfarsit", "declarațiile de sfârșit")] %}
+    <label class="form-check mb-0">
+      <input class="form-check-input" type="checkbox" name="declaratii" value="{{ cod }}"{% if cod in declaratii %} checked{% endif %} onchange="this.form.submit()">
+      <span class="form-check-label">{{ eticheta }}</span>
+    </label>
+    {% endfor %}
+    <noscript><button class="btn btn-sm btn-outline-secondary">Actualizează</button></noscript>
+  </div>
+</form>
+
 <div class="row g-4">
   <div class="col-lg-7">
     <h2 class="h6">Destinatari ({{ p.destinatari | length }}) — un mesaj pe titular, cu listele tuturor gestiunilor lui</h2>

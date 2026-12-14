@@ -64,6 +64,28 @@ def test_flux_email(client, session, lume, smtp_local):
     assert "detalii" in client.get("/email").get_data(as_text=True)
 
 
+def test_alegerea_declaratiilor_in_pagina(client, session, lume, smtp_local):
+    colector, port = smtp_local
+    for cheie, valoare in {"smtp_server": "127.0.0.1", "smtp_port": str(port), "smtp_securitate": "niciuna",
+                           "smtp_expeditor": "inventar@exemplu.ro"}.items():
+        session.add(Setare(cheie=cheie, valoare=valoare))
+    session.commit()
+    _login(client, "op")
+    url = f"/inventare/{lume['inv'].id}/email"
+    implicit = client.get(url).get_data(as_text=True)  # implicit: ambele declarații, ca până acum
+    assert 'name="declaratii" value="inceput" checked' in implicit
+    assert 'name="declaratii" value="sfarsit" checked' in implicit
+    pagina = client.get(url + "?alegere=1").get_data(as_text=True)  # toate debifate
+    assert "Inventar_2025-11-28_POP_ANA_MF.pdf" in pagina and "Declaratii_" not in pagina
+    pagina = client.get(url + "?alegere=1&declaratii=inceput").get_data(as_text=True)
+    assert "Declaratii_inceput_2025-11-28_POP_ANA_MF.pdf" in pagina and "Declaratii_sfarsit" not in pagina
+    # Confirmarea se trimite la aceeași adresă, deci cu aceeași alegere.
+    client.post(url + "?alegere=1&declaratii=inceput")
+    mesaj = next(m for m in colector.mesaje if m["To"] == "ana@exemplu.ro")
+    assert sorted(a.get_filename() for a in mesaj.iter_attachments()) == [
+        "Declaratii_inceput_2025-11-28_POP_ANA_MF.pdf", "Inventar_2025-11-28_POP_ANA_MF.pdf"]
+
+
 def test_retrimitere_din_pagina(client, session, lume, smtp_local):
     colector, port = smtp_local
     for cheie, valoare in {"smtp_server": "127.0.0.1", "smtp_port": str(port_liber()), "smtp_securitate": "niciuna",

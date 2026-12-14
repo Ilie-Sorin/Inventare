@@ -86,6 +86,31 @@ def test_previzualizare_un_mesaj_pe_titular(session, lume):
         "NECHIFOR DAN"]
 
 
+def test_previzualizare_fara_declaratii_sau_doar_una(session, lume):
+    def fisiere(declaratii):
+        p = previzualizare(session, lume["inv"].id, declaratii=declaratii)
+        return [a["fisier"] for a in p.destinatari[0].atasamente]  # ION POP: o gestiune, MF
+
+    assert fisiere(frozenset()) == ["Inventar_2025-11-28_ION_POP_MF.pdf"]
+    assert fisiere(frozenset({"sfarsit"})) == ["Inventar_2025-11-28_ION_POP_MF.pdf",
+                                               "Declaratii_sfarsit_2025-11-28_ION_POP_MF.pdf"]
+    with pytest.raises(EroareValidare):
+        previzualizare(session, lume["inv"].id, declaratii=frozenset({"liste"}))
+
+
+def test_trimitere_doar_cu_listele(session, lume, smtp_local, tmp_path):
+    colector, port = smtp_local
+    configureaza(session, tmp_path, port)
+    lot = porneste(session, OPERATOR, lume["inv"].id, tmp_path, declaratii=frozenset())
+    assert trimite_lot(session, OPERATOR, lot, tmp_path) == (2, 0)
+    mesaj = next(m for m in colector.mesaje if m["To"] == "dan@exemplu.ro")
+    assert sorted(a.get_filename() for a in mesaj.iter_attachments()) == [
+        "Inventar_2025-11-28_NECHIFOR_DAN_ET2_MF.pdf", "Inventar_2025-11-28_NECHIFOR_DAN_MF.pdf",
+        "Inventar_2025-11-28_NECHIFOR_DAN_OI.pdf"]
+    detalii = session.scalar(select(Jurnal.detalii_json).where(Jurnal.actiune == "EMAIL_LOT"))
+    assert '"declaratii": []' in detalii
+
+
 def test_trimitere_completa(session, lume, smtp_local, tmp_path):
     colector, port = smtp_local
     configureaza(session, tmp_path, port)
