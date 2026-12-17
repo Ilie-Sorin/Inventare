@@ -21,7 +21,7 @@ def lume(client, creeaza, persoana, bunuri, initial):
     b1, b2 = bunuri("101", "102", pret="1000.50", serie="SN77")
     initial(START, [(b1, a), (b2, a)])
     creeaza("op", rol="OPERATOR")
-    client.post("/autentificare", data={"username": "op", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "op", "parola": "parola123456"})
     return {"a": a, "b": b, "b1": b1, "b2": b2}
 
 

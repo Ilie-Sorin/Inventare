@@ -16,7 +16,7 @@ def lume(client, creeaza, persoana, bunuri, initial, nom):
     b1, b2, b3 = bunuri("101", "102", "103", pret="1000.50")
     initial(START, [(b1, a), (b2, a)])
     creeaza("op", rol="OPERATOR")
-    client.post("/autentificare", data={"username": "op", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "op", "parola": "parola123456"})
     return {"a": a, "b": b, "b1": b1, "b2": b2, "b3": b3, "nom": nom}
 
 
@@ -103,7 +103,7 @@ def test_asistent_incadrare(client, session, lume, persoana):
 def test_consultarea_nu_creeaza_documente(client, lume, creeaza):
     client.post("/deconectare")
     creeaza("cons", rol="CONSULTARE")
-    client.post("/autentificare", data={"username": "cons", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "cons", "parola": "parola123456"})
     assert client.get("/documente").status_code == 200
     assert client.get("/bunuri").status_code == 200
     assert client.get("/documente/nou/TRANSFER").status_code == 403

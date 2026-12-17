@@ -46,7 +46,7 @@ def client(app):
 
 @pytest.fixture
 def creeaza(session):
-    def _creeaza(username: str = "admin", parola: str = "parola123", rol: str = "ADMIN"):
+    def _creeaza(username: str = "admin", parola: str = "parola123456", rol: str = "ADMIN"):
         return creeaza_utilizator(session, ADMIN_CLI, username, parola, rol)
     return _creeaza
 

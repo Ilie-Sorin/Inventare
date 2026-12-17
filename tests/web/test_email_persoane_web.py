@@ -24,7 +24,7 @@ def lume(client, creeaza, persoana):
     ana = persoana("ANA", email="ana@vechi.ro")
     dan = persoana("DAN")
     creeaza("op", rol="OPERATOR")
-    client.post("/autentificare", data={"username": "op", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "op", "parola": "parola123456"})
     return {"ana": ana, "dan": dan}
 
 
@@ -70,7 +70,7 @@ def test_date_de_confirmare_stricate(client, lume):
 def test_consultare_exporta_dar_nu_importa(client, creeaza, lume):
     client.post("/deconectare")
     creeaza("cons", rol="CONSULTARE")
-    client.post("/autentificare", data={"username": "cons", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "cons", "parola": "parola123456"})
     assert client.get("/persoane/email/export.xlsx").status_code == 200
     assert _incarca(client, []).status_code == 403
     assert client.post("/persoane/email/aplicare", data={"schimbari": "{}"}).status_code == 403

@@ -15,7 +15,7 @@
   <form method="post" class="col-md-6 col-lg-4" novalidate>
     {{ form_parola.hidden_tag() }}
     <h2 class="h6">Resetare parolă</h2>
-    {{ camp(form_parola.parola, autocomplete="new-password", ajutor="Cel puțin 8 caractere.") }}
+    {{ camp(form_parola.parola, autocomplete="new-password", ajutor="Cel puțin 12 caractere.") }}
     {{ camp(form_parola.confirmare, autocomplete="new-password") }}
     {{ form_parola.reseteaza(class="btn btn-outline-danger") }}
   </form>

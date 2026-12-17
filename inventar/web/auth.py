@@ -32,7 +32,11 @@ def _destinatie_sigura(urmator: str | None) -> str:
 def autentificare():
     form = FormularAutentificare()
     if form.validate_on_submit():
-        utilizator = utilizatori.autentifica(db.session, form.username.data, form.parola.data, request.remote_addr)
+        try:
+            utilizator = utilizatori.autentifica(db.session, form.username.data, form.parola.data, request.remote_addr)
+        except utilizatori.ContBlocat as e:
+            flash(str(e), "danger")
+            return render_template("auth/autentificare.html", form=form)
         if utilizator:
             session.clear()
             session.permanent = True

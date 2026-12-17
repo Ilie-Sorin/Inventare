@@ -19,7 +19,7 @@ def lume(client, session, creeaza, persoana, bunuri, initial):
     session.commit()
     creeaza("op", rol="OPERATOR")
     creeaza("admin")
-    client.post("/autentificare", data={"username": "op", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "op", "parola": "parola123456"})
     return {"a": a}
 
 
@@ -54,7 +54,7 @@ def test_blocare_si_deblocare_doar_admin(client, session, lume):
     assert client.post(f"/inventare/{inventar.id}/deblocare", data={"motiv": "x"}).status_code == 403
 
     client.post("/deconectare")
-    client.post("/autentificare", data={"username": "admin", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "admin", "parola": "parola123456"})
     client.post(f"/inventare/{inventar.id}/deblocare", data={"motiv": "corectură"})
     assert inventar.stare == "NEACTUALIZAT"
     client.post(f"/inventare/{inventar.id}/regenerare")
@@ -67,7 +67,7 @@ def test_consultarea_doar_vede(client, lume, creeaza):
     client.post("/inventare/nou", data={"data": "2025-11-28", "confirmat": "1"})
     client.post("/deconectare")
     creeaza("cons", rol="CONSULTARE")
-    client.post("/autentificare", data={"username": "cons", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "cons", "parola": "parola123456"})
     assert client.get("/inventare").status_code == 200
     assert client.get("/inventare/1").status_code == 200
     assert client.get("/inventare/nou").status_code == 403
@@ -103,7 +103,7 @@ def test_sabloane_doar_admin(client, session, lume):
 
     assert client.get("/admin/sabloane").status_code == 403
     client.post("/deconectare")
-    client.post("/autentificare", data={"username": "admin", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "admin", "parola": "parola123456"})
     assert "(11) Dacă mai aveţi" in client.get("/admin/sabloane").get_data(as_text=True)
     client.post("/admin/sabloane", data={"cod": "declaratie_inceput", "corp": "(1) Text nou\r\n(2) Altul",
                                          "actiune": "salveaza"})

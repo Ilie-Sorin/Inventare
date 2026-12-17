@@ -6,7 +6,7 @@ from sqlalchemy import select
 from inventar.models import Jurnal
 
 
-def _login(client, nume, parola="parola123"):
+def _login(client, nume, parola="parola123456"):
     client.post("/deconectare")
     return client.post("/autentificare", data={"username": nume, "parola": parola})
 

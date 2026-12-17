@@ -6,7 +6,7 @@ from sqlalchemy import select
 from inventar.models import Activitate, Comisie, Grup, Locatie, Persoana, Setare
 
 
-def _login(client, username, parola="parola123"):
+def _login(client, username, parola="parola123456"):
     client.post("/autentificare", data={"username": username, "parola": parola})
 
 
@@ -96,7 +96,7 @@ def test_administrare_utilizatori(client, session, creeaza):
     creeaza("admin")
     _login(client, "admin")
     r = client.post("/admin/utilizatori/nou", data={
-        "username": "ion", "rol": "OPERATOR", "parola": "parola123", "confirmare": "parola123",
+        "username": "ion", "rol": "OPERATOR", "parola": "parola123456", "confirmare": "parola123456",
     })
     assert r.status_code == 302
     ion = session.scalar(select(Utilizator).where(Utilizator.username == "ion"))
@@ -104,6 +104,6 @@ def test_administrare_utilizatori(client, session, creeaza):
     assert r.status_code == 302
     assert ion.rol == "CONSULTARE" and not ion.activ  # căsuța „activ” nebifată
 
-    r = client.post("/cont/parola", data={"parola_veche": "parola123", "parola_noua": "noua12345",
-                                          "confirmare": "noua12345"})
+    r = client.post("/cont/parola", data={"parola_veche": "parola123456", "parola_noua": "noua12345678",
+                                          "confirmare": "noua12345678"})
     assert r.status_code == 302

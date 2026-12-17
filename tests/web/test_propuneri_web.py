@@ -14,7 +14,7 @@ def lume(client, creeaza, persoana, bunuri, initial):
     initial(date(2025, 1, 1), [(b1, ana), (b2, ana), (o1, ana)])
     creeaza("op", rol="OPERATOR")
     creeaza("cons", rol="CONSULTARE")
-    client.post("/autentificare", data={"username": "op", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "op", "parola": "parola123456"})
     return {"ana": ana, "b1": b1, "b2": b2}
 
 
@@ -61,7 +61,7 @@ def test_flux_complet(client, session, lume):
 def test_consultare_doar_vede(client, session, lume):
     client.post("/propuneri-casare/nou", data={"data": "2025-06-30", "categorie": "MF"})
     p = session.scalar(select(PropunereCasare))
-    client.post("/autentificare", data={"username": "cons", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "cons", "parola": "parola123456"})
     pagina = client.get(f"/propuneri-casare/{p.id}").get_data(as_text=True)
     assert "Adaugă după numărul" not in pagina and "Finalizează" not in pagina
     assert client.post(f"/propuneri-casare/{p.id}/adauga", data={"numere": "101"}).status_code == 403
@@ -73,7 +73,7 @@ def test_setari_propuneri(client, creeaza, app):
     from io import BytesIO
     from PIL import Image
     creeaza("admin")
-    client.post("/autentificare", data={"username": "admin", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "admin", "parola": "parola123456"})
     pagina = client.get("/admin/setari").get_data(as_text=True)
     assert "Antet propuneri de casare" in pagina and "Sigla din dreapta" in pagina
     imagine = BytesIO()

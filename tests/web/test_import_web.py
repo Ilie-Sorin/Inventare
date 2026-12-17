@@ -32,7 +32,7 @@ def test_flux_import(client, session, creeaza, monkeypatch):
     monkeypatch.setattr("inventar.web.importuri.citeste_mf_baza",
                         lambda continut, fisier: RezultatCitire([bun("1"), bun("2")], []))
     creeaza("op", rol="OPERATOR")
-    client.post("/autentificare", data={"username": "op", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "op", "parola": "parola123456"})
 
     r = _incarca(client, _xlsx([
         ["MijloaceFixe", "Botosani", "Botosani (1Int)", "NECHIFOR DAN", 1, 0],
@@ -65,7 +65,7 @@ def test_raport_cu_erori_nu_are_buton_de_confirmare(client, creeaza, monkeypatch
     monkeypatch.setattr("inventar.web.importuri.citeste_mf_baza",
                         lambda continut, fisier: RezultatCitire([bun("1")], []))
     creeaza("op", rol="OPERATOR")
-    client.post("/autentificare", data={"username": "op", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "op", "parola": "parola123456"})
     r = _incarca(client, _xlsx([["ObiecteInventar", "Botosani", "Botosani (1Int)", "POP ION", 1, 0]]))
     pagina = client.get(r.headers["Location"]).get_data(as_text=True)
     assert "1 erori blocante" in pagina
@@ -77,15 +77,15 @@ def test_raportul_altui_utilizator_interzis(client, creeaza, monkeypatch):
                         lambda continut, fisier: RezultatCitire([bun("1")], []))
     creeaza("op", rol="OPERATOR")
     creeaza("op2", rol="OPERATOR")
-    client.post("/autentificare", data={"username": "op", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "op", "parola": "parola123456"})
     url = _incarca(client, _xlsx([["MijloaceFixe", "B", "B", "POP ION", 1, 0]])).headers["Location"]
     client.post("/deconectare")
-    client.post("/autentificare", data={"username": "op2", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "op2", "parola": "parola123456"})
     assert client.get(url).status_code == 403
     assert client.get("/importuri/initial/nu-e-token").status_code == 404
 
 
 def test_consultarea_nu_are_acces_la_import(client, creeaza):
     creeaza("cons", rol="CONSULTARE")
-    client.post("/autentificare", data={"username": "cons", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "cons", "parola": "parola123456"})
     assert client.get("/importuri/initial").status_code == 403

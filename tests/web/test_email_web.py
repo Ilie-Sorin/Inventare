@@ -37,7 +37,7 @@ def lume(app, client, session, creeaza, persoana, bunuri, initial):
 
 def _login(client, nume):
     client.post("/deconectare")
-    client.post("/autentificare", data={"username": nume, "parola": "parola123"})
+    client.post("/autentificare", data={"username": nume, "parola": "parola123456"})
 
 
 def test_flux_email(client, session, lume, smtp_local):
@@ -109,7 +109,7 @@ def test_retrimitere_din_pagina(client, session, lume, smtp_local):
 def test_drepturi(client, lume):
     _login(client, "op")
     assert client.get("/admin/email").status_code == 403
-    creeaza_utilizator(db.session, ADMIN_CLI, "cons", "parola123", "CONSULTARE")
+    creeaza_utilizator(db.session, ADMIN_CLI, "cons", "parola123456", "CONSULTARE")
     _login(client, "cons")
     assert client.get(f"/inventare/{lume['inv'].id}/email").status_code == 403
     assert client.get("/email").status_code == 200

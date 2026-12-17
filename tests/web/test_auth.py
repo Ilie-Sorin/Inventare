@@ -5,7 +5,7 @@ from inventar.models import Jurnal
 from inventar.web import rol_necesar
 
 
-def _login(client, username="admin", parola="parola123"):
+def _login(client, username="admin", parola="parola123456"):
     return client.post("/autentificare", data={"username": username, "parola": parola})
 
 
@@ -37,7 +37,7 @@ def test_login_gresit(client, creeaza):
 
 def test_redirectionare_externa_ignorata(client, creeaza):
     creeaza()
-    r = client.post("/autentificare?next=//evil.example", data={"username": "admin", "parola": "parola123"})
+    r = client.post("/autentificare?next=//evil.example", data={"username": "admin", "parola": "parola123456"})
     assert r.headers["Location"] == "/"
 
 
@@ -58,3 +58,12 @@ def test_decorator_rol(app, client, creeaza):
     client.post("/deconectare")
     _login(client, "admin")
     assert client.get("/doar-admin").status_code == 200
+
+
+def test_login_blocat_afiseaza_mesaj(client, creeaza):
+    creeaza()
+    for _ in range(5):
+        _login(client, parola="gresita")
+    r = _login(client)
+    assert r.status_code == 200
+    assert "Prea multe încercări eșuate. Încercați din nou peste 15 minute." in r.get_data(as_text=True)

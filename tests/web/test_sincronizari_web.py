@@ -21,7 +21,7 @@ def lume(client, session, creeaza, persoana, bunuri, initial, monkeypatch):
     monkeypatch.setattr("inventar.web.sincronizari.citeste_mf_baza",
                         lambda continut, fisier: RezultatCitire(list(export), []))
     creeaza("op", rol="OPERATOR")
-    client.post("/autentificare", data={"username": "op", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "op", "parola": "parola123456"})
     return {"b1": b1}
 
 
@@ -68,7 +68,7 @@ def test_consultarea_doar_vede(client, session, lume, creeaza):
     url = _incarca(client).headers["Location"]
     client.post("/deconectare")
     creeaza("cons", rol="CONSULTARE")
-    client.post("/autentificare", data={"username": "cons", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "cons", "parola": "parola123456"})
     assert client.get("/sincronizari").status_code == 200
     assert "Încarcă și compară" not in client.get("/sincronizari").get_data(as_text=True)
     assert client.get(url).status_code == 200

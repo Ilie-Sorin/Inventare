@@ -15,7 +15,7 @@ def lume(client, creeaza, persoana, bunuri, initial):
     initial(date(2025, 1, 1), [(b1, ana), (b2, ana)])
     creeaza("op", rol="OPERATOR")
     creeaza("cons", rol="CONSULTARE")
-    client.post("/autentificare", data={"username": "op", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "op", "parola": "parola123456"})
     return {"ana": ana, "b1": b1, "b2": b2}
 
 
@@ -63,7 +63,7 @@ def test_import_excel(client, session, lume):
 
 def test_consultare_nu_modifica(client, lume):
     client.get("/deconectare")
-    client.post("/autentificare", data={"username": "cons", "parola": "parola123"})
+    client.post("/autentificare", data={"username": "cons", "parola": "parola123456"})
     assert client.get("/bunuri/date-proprii/export.xlsx").status_code == 200
     assert client.post(f"/bunuri/{lume['b1'].id}/date-proprii", data={"echipament": "X"}).status_code == 403
     assert 'name="echipament"' not in client.get(f"/bunuri/{lume['b1'].id}").get_data(as_text=True)
